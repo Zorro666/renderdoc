@@ -656,6 +656,12 @@ void main()
                        VmaAllocationCreateInfo({0, VMA_MEMORY_USAGE_CPU_TO_GPU}));
     setName(vb.buffer, "Vertex Buffer");
     BufferUpload(vb, (void *)vbData, sizeof(vbData));
+    AllocatedBuffer unusedVb(
+        this,
+        vkh::BufferCreateInfo(sizeof(vbData),
+                              VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT),
+        VmaAllocationCreateInfo({0, VMA_MEMORY_USAGE_CPU_TO_GPU}));
+    setName(unusedVb.buffer, "Unused Vertex Buffer");
 
     uint32_t indices[12] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
     AllocatedBuffer ib(this,
@@ -967,6 +973,7 @@ void main()
       }
 
       VkCommandBuffer cmd = GetCommandBuffer();
+      setName(cmd, "Main Command Buffer");
 
       vkBeginCommandBuffer(cmd, vkh::CommandBufferBeginInfo());
       setMarker(cmd, "Resource Usage: Start");
@@ -1046,7 +1053,7 @@ void main()
         pushMarker(cmd, "No Descriptor Set");
         {
           vkCmdSetScissor(cmd, 0, 1, &mainWindow->scissor);
-          vkh::cmdBindVertexBuffers(cmd, 0, {vb.buffer}, {0});
+          vkh::cmdBindVertexBuffers(cmd, 0, {vb.buffer, unusedVb.buffer}, {0, 0});
           vkCmdBindIndexBuffer(cmd, ib.buffer, 0, VK_INDEX_TYPE_UINT32);
           vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, noDescSetPipe);
 
@@ -1628,6 +1635,7 @@ void main()
       Present();
     }
 
+    vkDestroyEvent(device, testEvent, NULL);
     vkDestroyFence(device, barrierCmdSubmitFence, NULL);
     vkDestroyCommandPool(device, barrierCmdPool, NULL);
 
