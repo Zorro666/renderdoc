@@ -72,6 +72,7 @@ bool WrappedID3D11DeviceContext::Serialise_SetMarker(SerialiserType &ser, uint32
 
       AddEvent();
       AddAction(action);
+      AddEventResourceUsage(GetResourceID(), ResourceUsage::Marker);
     }
   }
 
@@ -110,6 +111,7 @@ bool WrappedID3D11DeviceContext::Serialise_PushMarker(SerialiserType &ser, uint3
 
       AddEvent();
       AddAction(action);
+      AddEventResourceUsage(GetResourceID(), ResourceUsage::Marker);
     }
   }
 
@@ -131,6 +133,7 @@ bool WrappedID3D11DeviceContext::Serialise_PopMarker(SerialiserType &ser)
 
       AddEvent();
       AddAction(action);
+      AddEventResourceUsage(GetResourceID(), ResourceUsage::Marker);
     }
   }
 
@@ -514,7 +517,11 @@ bool WrappedID3D11DeviceContext::Serialise_IASetInputLayout(SerialiserType &ser,
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordLayoutBindStats(pInputLayout);
+      AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->IA.Layout),
+                           GetIDForDeviceChild(pInputLayout));
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->IA.Layout, pInputLayout);
     m_pRealContext->IASetInputLayout(UNWRAP(WrappedID3D11InputLayout, pInputLayout));
@@ -569,7 +576,15 @@ bool WrappedID3D11DeviceContext::Serialise_IASetVertexBuffers(SerialiserType &se
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordVertexBindStats(NumBuffers, ppVertexBuffers);
+      for(UINT i = 0; i < NumBuffers; i++)
+      {
+        AddEventResourceBind(
+            GetIDForDeviceChild(m_CurrentPipelineState->IA.VBs[i]),
+            ppVertexBuffers ? GetIDForDeviceChild(ppVertexBuffers[i]) : ResourceId());
+      }
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->IA.VBs, ppVertexBuffers,
                                           StartSlot, NumBuffers);
@@ -643,7 +658,11 @@ bool WrappedID3D11DeviceContext::Serialise_IASetIndexBuffer(SerialiserType &ser,
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordIndexBindStats(pIndexBuffer);
+      AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->IA.IndexBuffer),
+                           GetIDForDeviceChild(pIndexBuffer));
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->IA.IndexBuffer, pIndexBuffer);
     m_CurrentPipelineState->Change(m_CurrentPipelineState->IA.IndexFormat, Format);
@@ -812,7 +831,15 @@ bool WrappedID3D11DeviceContext::Serialise_VSSetConstantBuffers(SerialiserType &
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordConstantStats(ShaderStage::Vertex, NumBuffers, ppConstantBuffers);
+      for(UINT i = 0; i < NumBuffers; i++)
+      {
+        AddEventResourceBind(
+            GetIDForDeviceChild(m_CurrentPipelineState->VS.ConstantBuffers[i]),
+            ppConstantBuffers ? GetIDForDeviceChild(ppConstantBuffers[i]) : ResourceId());
+      }
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->VS.ConstantBuffers,
                                           ppConstantBuffers, StartSlot, NumBuffers);
@@ -885,11 +912,23 @@ bool WrappedID3D11DeviceContext::Serialise_VSSetShaderResources(
 
   if(IsReplayingAndReading())
   {
+    ID3D11ShaderResourceView *prevSRVs[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT];
     if(IsLoading(m_State))
+    {
       RecordResourceStats(ShaderStage::Vertex, NumViews, ppShaderResourceViews);
+      for(UINT i = 0; i < NumViews; i++)
+        prevSRVs[i] = m_CurrentPipelineState->VS.SRVs[i];
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->VS.SRVs, ppShaderResourceViews,
                                           StartSlot, NumViews);
+
+    if(IsLoading(m_State))
+    {
+      for(UINT i = 0; i < NumViews; i++)
+        AddEventResourceBind(GetIDForDeviceChild(prevSRVs[i]),
+                             GetIDForDeviceChild(m_CurrentPipelineState->VS.SRVs[i]));
+    }
 
     ID3D11ShaderResourceView *SRVs[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT] = {};
     for(UINT i = 0; ppShaderResourceViews && i < NumViews; i++)
@@ -955,7 +994,14 @@ bool WrappedID3D11DeviceContext::Serialise_VSSetSamplers(SerialiserType &ser, UI
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordSamplerStats(ShaderStage::Vertex, NumSamplers, ppSamplers);
+      for(UINT i = 0; i < NumSamplers; i++)
+      {
+        AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->VS.Samplers[i]),
+                             ppSamplers ? GetIDForDeviceChild(ppSamplers[i]) : ResourceId());
+      }
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->VS.Samplers, ppSamplers,
                                           StartSlot, NumSamplers);
@@ -1022,7 +1068,11 @@ bool WrappedID3D11DeviceContext::Serialise_VSSetShader(SerialiserType &ser,
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordShaderStats(ShaderStage::Vertex, m_CurrentPipelineState->VS.Object, pShader);
+      AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->VS.Object),
+                           GetIDForDeviceChild(pShader));
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->VS.Instances, ppClassInstances, 0,
                                           NumClassInstances);
@@ -1207,7 +1257,15 @@ bool WrappedID3D11DeviceContext::Serialise_HSSetConstantBuffers(SerialiserType &
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordConstantStats(ShaderStage::Hull, NumBuffers, ppConstantBuffers);
+      for(UINT i = 0; i < NumBuffers; i++)
+      {
+        AddEventResourceBind(
+            GetIDForDeviceChild(m_CurrentPipelineState->HS.ConstantBuffers[i]),
+            ppConstantBuffers ? GetIDForDeviceChild(ppConstantBuffers[i]) : ResourceId());
+      }
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->HS.ConstantBuffers,
                                           ppConstantBuffers, StartSlot, NumBuffers);
@@ -1280,11 +1338,23 @@ bool WrappedID3D11DeviceContext::Serialise_HSSetShaderResources(
 
   if(IsReplayingAndReading())
   {
+    ID3D11ShaderResourceView *prevSRVs[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT];
     if(IsLoading(m_State))
+    {
       RecordResourceStats(ShaderStage::Hull, NumViews, ppShaderResourceViews);
+      for(UINT i = 0; i < NumViews; i++)
+        prevSRVs[i] = m_CurrentPipelineState->HS.SRVs[i];
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->HS.SRVs, ppShaderResourceViews,
                                           StartSlot, NumViews);
+
+    if(IsLoading(m_State))
+    {
+      for(UINT i = 0; i < NumViews; i++)
+        AddEventResourceBind(GetIDForDeviceChild(prevSRVs[i]),
+                             GetIDForDeviceChild(m_CurrentPipelineState->HS.SRVs[i]));
+    }
 
     ID3D11ShaderResourceView *SRVs[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT] = {};
     for(UINT i = 0; ppShaderResourceViews && i < NumViews; i++)
@@ -1350,7 +1420,14 @@ bool WrappedID3D11DeviceContext::Serialise_HSSetSamplers(SerialiserType &ser, UI
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordSamplerStats(ShaderStage::Hull, NumSamplers, ppSamplers);
+      for(UINT i = 0; i < NumSamplers; i++)
+      {
+        AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->HS.Samplers[i]),
+                             ppSamplers ? GetIDForDeviceChild(ppSamplers[i]) : ResourceId());
+      }
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->HS.Samplers, ppSamplers,
                                           StartSlot, NumSamplers);
@@ -1416,7 +1493,11 @@ bool WrappedID3D11DeviceContext::Serialise_HSSetShader(SerialiserType &ser, ID3D
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordShaderStats(ShaderStage::Hull, m_CurrentPipelineState->HS.Object, pShader);
+      AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->HS.Object),
+                           GetIDForDeviceChild(pShader));
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->HS.Instances, ppClassInstances, 0,
                                           NumClassInstances);
@@ -1601,7 +1682,15 @@ bool WrappedID3D11DeviceContext::Serialise_DSSetConstantBuffers(SerialiserType &
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordConstantStats(ShaderStage::Domain, NumBuffers, ppConstantBuffers);
+      for(UINT i = 0; i < NumBuffers; i++)
+      {
+        AddEventResourceBind(
+            GetIDForDeviceChild(m_CurrentPipelineState->DS.ConstantBuffers[i]),
+            ppConstantBuffers ? GetIDForDeviceChild(ppConstantBuffers[i]) : ResourceId());
+      }
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->DS.ConstantBuffers,
                                           ppConstantBuffers, StartSlot, NumBuffers);
@@ -1674,11 +1763,23 @@ bool WrappedID3D11DeviceContext::Serialise_DSSetShaderResources(
 
   if(IsReplayingAndReading())
   {
+    ID3D11ShaderResourceView *prevSRVs[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT];
     if(IsLoading(m_State))
+    {
       RecordResourceStats(ShaderStage::Domain, NumViews, ppShaderResourceViews);
+      for(UINT i = 0; i < NumViews; i++)
+        prevSRVs[i] = m_CurrentPipelineState->DS.SRVs[i];
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->DS.SRVs, ppShaderResourceViews,
                                           StartSlot, NumViews);
+
+    if(IsLoading(m_State))
+    {
+      for(UINT i = 0; i < NumViews; i++)
+        AddEventResourceBind(GetIDForDeviceChild(prevSRVs[i]),
+                             GetIDForDeviceChild(m_CurrentPipelineState->DS.SRVs[i]));
+    }
 
     ID3D11ShaderResourceView *SRVs[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT] = {};
     for(UINT i = 0; ppShaderResourceViews && i < NumViews; i++)
@@ -1744,7 +1845,14 @@ bool WrappedID3D11DeviceContext::Serialise_DSSetSamplers(SerialiserType &ser, UI
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordSamplerStats(ShaderStage::Domain, NumSamplers, ppSamplers);
+      for(UINT i = 0; i < NumSamplers; i++)
+      {
+        AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->DS.Samplers[i]),
+                             ppSamplers ? GetIDForDeviceChild(ppSamplers[i]) : ResourceId());
+      }
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->DS.Samplers, ppSamplers,
                                           StartSlot, NumSamplers);
@@ -1811,7 +1919,11 @@ bool WrappedID3D11DeviceContext::Serialise_DSSetShader(SerialiserType &ser,
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordShaderStats(ShaderStage::Domain, m_CurrentPipelineState->DS.Object, pShader);
+      AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->DS.Object),
+                           GetIDForDeviceChild(pShader));
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->DS.Instances, ppClassInstances, 0,
                                           NumClassInstances);
@@ -1997,7 +2109,15 @@ bool WrappedID3D11DeviceContext::Serialise_GSSetConstantBuffers(SerialiserType &
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordConstantStats(ShaderStage::Geometry, NumBuffers, ppConstantBuffers);
+      for(UINT i = 0; i < NumBuffers; i++)
+      {
+        AddEventResourceBind(
+            GetIDForDeviceChild(m_CurrentPipelineState->GS.ConstantBuffers[i]),
+            ppConstantBuffers ? GetIDForDeviceChild(ppConstantBuffers[i]) : ResourceId());
+      }
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->GS.ConstantBuffers,
                                           ppConstantBuffers, StartSlot, NumBuffers);
@@ -2070,11 +2190,23 @@ bool WrappedID3D11DeviceContext::Serialise_GSSetShaderResources(
 
   if(IsReplayingAndReading())
   {
+    ID3D11ShaderResourceView *prevSRVs[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT];
     if(IsLoading(m_State))
+    {
       RecordResourceStats(ShaderStage::Geometry, NumViews, ppShaderResourceViews);
+      for(UINT i = 0; i < NumViews; i++)
+        prevSRVs[i] = m_CurrentPipelineState->GS.SRVs[i];
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->GS.SRVs, ppShaderResourceViews,
                                           StartSlot, NumViews);
+
+    if(IsLoading(m_State))
+    {
+      for(UINT i = 0; i < NumViews; i++)
+        AddEventResourceBind(GetIDForDeviceChild(prevSRVs[i]),
+                             GetIDForDeviceChild(m_CurrentPipelineState->GS.SRVs[i]));
+    }
 
     ID3D11ShaderResourceView *SRVs[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT] = {};
     for(UINT i = 0; ppShaderResourceViews && i < NumViews; i++)
@@ -2140,7 +2272,14 @@ bool WrappedID3D11DeviceContext::Serialise_GSSetSamplers(SerialiserType &ser, UI
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordSamplerStats(ShaderStage::Geometry, NumSamplers, ppSamplers);
+      for(UINT i = 0; i < NumSamplers; i++)
+      {
+        AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->GS.Samplers[i]),
+                             ppSamplers ? GetIDForDeviceChild(ppSamplers[i]) : ResourceId());
+      }
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->GS.Samplers, ppSamplers,
                                           StartSlot, NumSamplers);
@@ -2207,7 +2346,11 @@ bool WrappedID3D11DeviceContext::Serialise_GSSetShader(SerialiserType &ser,
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordShaderStats(ShaderStage::Geometry, m_CurrentPipelineState->GS.Object, pShader);
+      AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->GS.Object),
+                           GetIDForDeviceChild(pShader));
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->GS.Instances, ppClassInstances, 0,
                                           NumClassInstances);
@@ -2372,6 +2515,12 @@ bool WrappedID3D11DeviceContext::Serialise_SOSetTargets(SerialiserType &ser, UIN
       }
     }
 
+    if(IsLoading(m_State))
+    {
+      for(UINT i = 0; i < NumBuffers; i++)
+        AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->SO.Buffers[i]),
+                             GetIDForDeviceChild(setbufs[i]));
+    }
     m_CurrentPipelineState->ChangeRefWrite(m_CurrentPipelineState->SO.Buffers, setbufs, 0,
                                            D3D11_SO_STREAM_COUNT);
     m_CurrentPipelineState->Change(m_CurrentPipelineState->SO.Offsets, setoffs, 0,
@@ -2818,7 +2967,15 @@ bool WrappedID3D11DeviceContext::Serialise_PSSetConstantBuffers(SerialiserType &
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordConstantStats(ShaderStage::Pixel, NumBuffers, ppConstantBuffers);
+      for(UINT i = 0; i < NumBuffers; i++)
+      {
+        AddEventResourceBind(
+            GetIDForDeviceChild(m_CurrentPipelineState->PS.ConstantBuffers[i]),
+            ppConstantBuffers ? GetIDForDeviceChild(ppConstantBuffers[i]) : ResourceId());
+      }
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->PS.ConstantBuffers,
                                           ppConstantBuffers, StartSlot, NumBuffers);
@@ -2891,11 +3048,23 @@ bool WrappedID3D11DeviceContext::Serialise_PSSetShaderResources(
 
   if(IsReplayingAndReading())
   {
+    ID3D11ShaderResourceView *prevSRVs[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT];
     if(IsLoading(m_State))
+    {
       RecordResourceStats(ShaderStage::Pixel, NumViews, ppShaderResourceViews);
+      for(UINT i = 0; i < NumViews; i++)
+        prevSRVs[i] = m_CurrentPipelineState->PS.SRVs[i];
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->PS.SRVs, ppShaderResourceViews,
                                           StartSlot, NumViews);
+
+    if(IsLoading(m_State))
+    {
+      for(UINT i = 0; i < NumViews; i++)
+        AddEventResourceBind(GetIDForDeviceChild(prevSRVs[i]),
+                             GetIDForDeviceChild(m_CurrentPipelineState->PS.SRVs[i]));
+    }
 
     ID3D11ShaderResourceView *SRVs[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT] = {};
     for(UINT i = 0; ppShaderResourceViews && i < NumViews; i++)
@@ -2961,7 +3130,12 @@ bool WrappedID3D11DeviceContext::Serialise_PSSetSamplers(SerialiserType &ser, UI
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordSamplerStats(ShaderStage::Pixel, NumSamplers, ppSamplers);
+      for(UINT i = 0; i < NumSamplers; i++)
+        AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->PS.Samplers[i]),
+                             ppSamplers ? GetIDForDeviceChild(ppSamplers[i]) : ResourceId());
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->PS.Samplers, ppSamplers,
                                           StartSlot, NumSamplers);
@@ -3028,7 +3202,11 @@ bool WrappedID3D11DeviceContext::Serialise_PSSetShader(SerialiserType &ser,
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordShaderStats(ShaderStage::Pixel, m_CurrentPipelineState->PS.Object, pShader);
+      AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->PS.Object),
+                           GetIDForDeviceChild(pShader));
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->PS.Instances, ppClassInstances, 0,
                                           NumClassInstances);
@@ -3264,6 +3442,11 @@ bool WrappedID3D11DeviceContext::Serialise_OMSetRenderTargets(
     for(UINT i = 0; i < NumViews; i++)
       RTs[i] = ppRenderTargetViews[i];
 
+    D3D11RenderState prevRS(D3D11RenderState::Empty);
+
+    if(IsLoading(m_State))
+      prevRS.CopyState(*m_CurrentPipelineState);
+
     if(m_CurrentPipelineState->ValidOutputMerger(ppRenderTargetViews, NumViews, pDepthStencilView,
                                                  NULL, 0))
     {
@@ -3277,6 +3460,33 @@ bool WrappedID3D11DeviceContext::Serialise_OMSetRenderTargets(
                                            D3D11_1_UAV_SLOT_COUNT);
 
     m_CurrentPipelineState->Change(m_CurrentPipelineState->OM.UAVStartSlot, NumViews);
+
+    if(IsLoading(m_State))
+    {
+      AddUnbindUsageFromRenderStateChange(prevRS);
+
+      for(UINT i = 0; i < NumViews; ++i)
+      {
+        if(m_CurrentPipelineState->OM.RenderTargets[i])
+        {
+          if(prevRS.OM.RenderTargets[i] == m_CurrentPipelineState->OM.RenderTargets[i])
+            AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.RenderTargets[i]),
+                                  ResourceUsage::UnBind);
+
+          AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->OM.RenderTargets[i]),
+                                ResourceUsage::Bind);
+        }
+      }
+
+      if(m_CurrentPipelineState->OM.DepthView)
+      {
+        if(prevRS.OM.DepthView == m_CurrentPipelineState->OM.DepthView)
+          AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.DepthView), ResourceUsage::UnBind);
+
+        AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->OM.DepthView),
+                              ResourceUsage::Bind);
+      }
+    }
 
     for(UINT i = 0; i < NumViews; i++)
       RTs[i] = UNWRAP(WrappedID3D11RenderTargetView1, RTs[i]);
@@ -3463,6 +3673,10 @@ bool WrappedID3D11DeviceContext::Serialise_OMSetRenderTargetsAndUnorderedAccessV
     for(UINT i = 0; i < NumUAVs && ModifyUAVs; i++)
       UAVs[i] = ppUnorderedAccessViews[i];
 
+    D3D11RenderState prevRS(D3D11RenderState::Empty);
+    if(IsLoading(m_State))
+      prevRS.CopyState(*m_CurrentPipelineState);
+
     if(ModifyRTVs)
     {
       ID3D11UnorderedAccessView *const *srcUAVs = ppUnorderedAccessViews;
@@ -3502,8 +3716,10 @@ bool WrappedID3D11DeviceContext::Serialise_OMSetRenderTargetsAndUnorderedAccessV
 
             // release and unbind any UAVs that were unbound
             for(UINT i = 0; i < diff; i++)
+            {
               m_CurrentPipelineState->ChangeRefWrite(m_CurrentPipelineState->OM.UAVs[i],
                                                      (ID3D11UnorderedAccessView *)NULL);
+            }
 
             // move the array down *without* changing any refs
 
@@ -3550,8 +3766,49 @@ bool WrappedID3D11DeviceContext::Serialise_OMSetRenderTargetsAndUnorderedAccessV
 
         // unbind any conflicting RTVS
         for(UINT i = UAVStartSlot; i < D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT; i++)
+        {
           m_CurrentPipelineState->ChangeRefWrite(m_CurrentPipelineState->OM.RenderTargets[i],
                                                  (ID3D11RenderTargetView *)NULL);
+        }
+      }
+    }
+
+    if(IsLoading(m_State))
+    {
+      AddUnbindUsageFromRenderStateChange(prevRS);
+
+      for(UINT i = 0; i < NumRTVs; ++i)
+      {
+        if(m_CurrentPipelineState->OM.RenderTargets[i])
+        {
+          if(prevRS.OM.RenderTargets[i] == m_CurrentPipelineState->OM.RenderTargets[i])
+            AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.RenderTargets[i]),
+                                  ResourceUsage::UnBind);
+
+          AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->OM.RenderTargets[i]),
+                                ResourceUsage::Bind);
+        }
+      }
+
+      if(m_CurrentPipelineState->OM.DepthView)
+      {
+        if(prevRS.OM.DepthView == m_CurrentPipelineState->OM.DepthView)
+          AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.DepthView), ResourceUsage::UnBind);
+
+        AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->OM.DepthView),
+                              ResourceUsage::Bind);
+      }
+
+      for(UINT i = 0; i < NumUAVs && ModifyUAVs; i++)
+      {
+        if(m_CurrentPipelineState->OM.UAVs[i])
+        {
+          if(prevRS.OM.UAVs[i] == m_CurrentPipelineState->OM.UAVs[i])
+            AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.UAVs[i]), ResourceUsage::UnBind);
+
+          AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->OM.UAVs[i]),
+                                ResourceUsage::Bind);
+        }
       }
     }
 
@@ -4788,7 +5045,15 @@ bool WrappedID3D11DeviceContext::Serialise_CSSetConstantBuffers(SerialiserType &
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordConstantStats(ShaderStage::Compute, NumBuffers, ppConstantBuffers);
+      for(UINT i = 0; i < NumBuffers; i++)
+      {
+        AddEventResourceBind(
+            GetIDForDeviceChild(m_CurrentPipelineState->CS.ConstantBuffers[i]),
+            ppConstantBuffers ? GetIDForDeviceChild(ppConstantBuffers[i]) : ResourceId());
+      }
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->CS.ConstantBuffers,
                                           ppConstantBuffers, StartSlot, NumBuffers);
@@ -4861,11 +5126,23 @@ bool WrappedID3D11DeviceContext::Serialise_CSSetShaderResources(
 
   if(IsReplayingAndReading())
   {
+    ID3D11ShaderResourceView *prevSRVs[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT];
     if(IsLoading(m_State))
+    {
       RecordResourceStats(ShaderStage::Compute, NumViews, ppShaderResourceViews);
+      for(UINT i = 0; i < NumViews; i++)
+        prevSRVs[i] = m_CurrentPipelineState->CS.SRVs[i];
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->CS.SRVs, ppShaderResourceViews,
                                           StartSlot, NumViews);
+
+    if(IsLoading(m_State))
+    {
+      for(UINT i = 0; i < NumViews; i++)
+        AddEventResourceBind(GetIDForDeviceChild(prevSRVs[i]),
+                             GetIDForDeviceChild(m_CurrentPipelineState->CS.SRVs[i]));
+    }
 
     ID3D11ShaderResourceView *SRVs[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT] = {};
     for(UINT i = 0; ppShaderResourceViews && i < NumViews; i++)
@@ -4931,8 +5208,29 @@ bool WrappedID3D11DeviceContext::Serialise_CSSetUnorderedAccessViews(
 
   if(IsReplayingAndReading())
   {
+    D3D11RenderState prevRS(D3D11RenderState::Empty);
+    if(IsLoading(m_State))
+      prevRS.CopyState(*m_CurrentPipelineState);
+
     m_CurrentPipelineState->ChangeRefWrite(m_CurrentPipelineState->CSUAVs, ppUnorderedAccessViews,
                                            StartSlot, NumUAVs);
+
+    if(IsLoading(m_State))
+    {
+      AddUnbindUsageFromRenderStateChange(prevRS);
+
+      for(UINT i = 0; ppUnorderedAccessViews && i < NumUAVs; i++)
+      {
+        if(m_CurrentPipelineState->CSUAVs[i + StartSlot])
+        {
+          if(prevRS.CSUAVs[i + StartSlot] == m_CurrentPipelineState->CSUAVs[i + StartSlot])
+            AddEventResourceUsage(GetIDForDeviceChild(prevRS.CSUAVs[i]), ResourceUsage::UnBind);
+
+          AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->CSUAVs[i + StartSlot]),
+                                ResourceUsage::Bind);
+        }
+      }
+    }
 
     ID3D11UnorderedAccessView *UAVs[D3D11_1_UAV_SLOT_COUNT] = {};
     for(UINT i = 0; ppUnorderedAccessViews && i < NumUAVs; i++)
@@ -5010,7 +5308,14 @@ bool WrappedID3D11DeviceContext::Serialise_CSSetSamplers(SerialiserType &ser, UI
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordSamplerStats(ShaderStage::Compute, NumSamplers, ppSamplers);
+      for(UINT i = 0; i < NumSamplers; i++)
+      {
+        AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->CS.Samplers[i]),
+                             ppSamplers ? GetIDForDeviceChild(ppSamplers[i]) : ResourceId());
+      }
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->CS.Samplers, ppSamplers,
                                           StartSlot, NumSamplers);
@@ -5077,7 +5382,11 @@ bool WrappedID3D11DeviceContext::Serialise_CSSetShader(SerialiserType &ser,
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordShaderStats(ShaderStage::Compute, m_CurrentPipelineState->CS.Object, pShader);
+      AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->CS.Object),
+                           GetIDForDeviceChild(pShader));
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->CS.Instances, ppClassInstances, 0,
                                           NumClassInstances);
@@ -5385,6 +5694,7 @@ bool WrappedID3D11DeviceContext::Serialise_ExecuteCommandList(SerialiserType &se
       action.flags |= ActionFlags::CmdList;
 
       AddAction(action);
+      AddEventResourceUsage(CommandList, ResourceUsage::Submit);
     }
   }
 
@@ -5521,6 +5831,7 @@ bool WrappedID3D11DeviceContext::Serialise_FinishCommandList(SerialiserType &ser
     action.flags |= ActionFlags::CmdList;
 
     AddAction(action);
+    AddEventResourceUsage(pCommandList, ResourceUsage::Close);
 
     m_pDevice->AddResource(pCommandList, ResourceType::CommandBuffer, "Command List");
 
@@ -5707,7 +6018,8 @@ HRESULT WrappedID3D11DeviceContext::FinishCommandList(BOOL RestoreDeferredContex
       m_DeferredReferences.clear();
 
       RDCDEBUG(
-          "Deferred Context %s not capturing at the moment, Produced unsuccessful command list %s.",
+          "Deferred Context %s not capturing at the moment, Produced unsuccessful command list "
+          "%s.",
           ToStr(GetResourceID()).c_str(), ToStr(wrapped->GetResourceID()).c_str());
     }
   }
@@ -6668,6 +6980,49 @@ bool WrappedID3D11DeviceContext::Serialise_ClearState(SerialiserType &ser)
       }
     }
 
+    if(IsLoading(m_State))
+    {
+      for(UINT i = 0; i < D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT; ++i)
+        AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->IA.VBs[i]), ResourceId());
+
+      AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->IA.IndexBuffer), ResourceId());
+
+      AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->IA.Layout), ResourceId());
+
+      const D3D11RenderState::Shader *shaders[] = {
+          &m_CurrentPipelineState->VS, &m_CurrentPipelineState->HS, &m_CurrentPipelineState->DS,
+          &m_CurrentPipelineState->GS, &m_CurrentPipelineState->PS, &m_CurrentPipelineState->CS,
+      };
+      for(const D3D11RenderState::Shader *s : shaders)
+      {
+        AddEventResourceBind(GetIDForDeviceChild(s->Object), ResourceId());
+        for(UINT i = 0; i < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT; ++i)
+          AddEventResourceBind(GetIDForDeviceChild(s->ConstantBuffers[i]), ResourceId());
+        for(UINT i = 0; i < D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT; ++i)
+          AddEventResourceBind(GetIDForDeviceChild(s->SRVs[i]), ResourceId());
+        for(UINT i = 0; i < D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT; ++i)
+          AddEventResourceBind(GetIDForDeviceChild(s->Samplers[i]), ResourceId());
+      }
+
+      for(UINT i = 0; i < D3D11_1_UAV_SLOT_COUNT; ++i)
+        AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->CSUAVs[i]), ResourceId());
+
+      for(UINT i = 0; i < D3D11_SO_BUFFER_SLOT_COUNT; ++i)
+        AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->SO.Buffers[i]),
+                             ResourceId());
+
+      for(UINT i = 0; i < D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT; ++i)
+        AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->OM.RenderTargets[i]),
+                             ResourceId());
+
+      AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->OM.DepthView), ResourceId());
+
+      for(UINT i = 0; i < D3D11_1_UAV_SLOT_COUNT; ++i)
+        AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->OM.UAVs[i]), ResourceId());
+
+      AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->Predicate), ResourceId());
+    }
+
     m_CurrentPipelineState->Clear();
     m_pRealContext->ClearState();
     VerifyState();
@@ -7054,8 +7409,8 @@ bool WrappedID3D11DeviceContext::Serialise_Begin(SerialiserType &ser, ID3D11Asyn
   {
     ID3D11Asynchronous *unwrapped = NULL;
 
-    // only replay predicates which can affect rendering, don't re-submit queries or counters (that
-    // might even interfere with queries we want to run)
+    // only replay predicates which can affect rendering, don't re-submit queries or counters
+    // (that might even interfere with queries we want to run)
     if(WrappedID3D11Predicate::IsAlloc(pAsync))
       unwrapped = UNWRAP(WrappedID3D11Predicate, pAsync);
 
@@ -7122,8 +7477,8 @@ bool WrappedID3D11DeviceContext::Serialise_End(SerialiserType &ser, ID3D11Asynch
   {
     ID3D11Asynchronous *unwrapped = NULL;
 
-    // only replay predicates which can affect rendering, don't re-submit queries or counters (that
-    // might even interfere with queries we want to run)
+    // only replay predicates which can affect rendering, don't re-submit queries or counters
+    // (that might even interfere with queries we want to run)
     if(WrappedID3D11Predicate::IsAlloc(pAsync))
       unwrapped = UNWRAP(WrappedID3D11Predicate, pAsync);
 
@@ -7210,8 +7565,16 @@ bool WrappedID3D11DeviceContext::Serialise_SetPredication(SerialiserType &ser,
 
   if(IsReplayingAndReading())
   {
-    // we don't replay predication as it can be confusing and inconsistent. We just store the state
-    // so that we can manually check whether it *would* have passed or failed.
+    if(IsLoading(m_State))
+    {
+      if(GetIDForDeviceChild(m_CurrentPipelineState->Predicate) != ResourceId())
+        AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->Predicate),
+                              ResourceUsage::UnBind);
+      if(GetIDForDeviceChild(pPredicate) != ResourceId())
+        AddEventResourceUsage(GetIDForDeviceChild(pPredicate), ResourceUsage::PredicationSrc);
+    }
+    // we don't replay predication as it can be confusing and inconsistent. We just store the
+    // state so that we can manually check whether it *would* have passed or failed.
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->Predicate, pPredicate);
     m_CurrentPipelineState->Change(m_CurrentPipelineState->PredicateValue,
                                    PredicateValue ? TRUE : FALSE);
@@ -7966,8 +8329,8 @@ bool WrappedID3D11DeviceContext::Serialise_Unmap(SerialiserType &ser, ID3D11Reso
       D3D11_RESOURCE_DIMENSION dim;
       pResource->GetType(&dim);
 
-      // structured buffers must have copies aligned to their structure width, so we align down and
-      // up the detected diff start/end region to match.
+      // structured buffers must have copies aligned to their structure width, so we align down
+      // and up the detected diff start/end region to match.
       if(dim == D3D11_RESOURCE_DIMENSION_BUFFER)
       {
         D3D11_BUFFER_DESC bufdesc = {};
@@ -8014,9 +8377,9 @@ bool WrappedID3D11DeviceContext::Serialise_Unmap(SerialiserType &ser, ID3D11Reso
     }
   }    // if(ser.IsWriting())
 
-  // if we're not actively capturing a frame, we'll skip serialising all this data for nothing as we
-  // aren't going to save the chunk anywhere. The exception is if there's no backing store for this
-  // resource - then we need to serialise into the chunk to allocate it
+  // if we're not actively capturing a frame, we'll skip serialising all this data for nothing as
+  // we aren't going to save the chunk anywhere. The exception is if there's no backing store for
+  // this resource - then we need to serialise into the chunk to allocate it
   bool SerialiseMap = ser.IsReading() || (ser.IsWriting() && IsActiveCapturing(m_State)) ||
                       (ser.IsWriting() && !record->DataInSerialiser);
 
@@ -8162,12 +8525,12 @@ void WrappedID3D11DeviceContext::Unmap(ID3D11Resource *pResource, UINT Subresour
   }
   else if(IsCaptureMode(m_State))
   {
-    // verify that the map was intercepted in a way that will allow us to finish capturing it. Read
-    // maps we can allow since they're a no-op, and discard maps we only need 'basic' interception
-    // to ensure the user wrote into our buffer which is the case if we have them in our list. Other
-    // types of maps such as plain D3D11_MAP_WRITE and WRITE_NO_OVERWRITE require shadow buffers to
-    // detect changes and this will not have been initialised unless we began the map during an
-    // active frame capture.
+    // verify that the map was intercepted in a way that will allow us to finish capturing it.
+    // Read maps we can allow since they're a no-op, and discard maps we only need 'basic'
+    // interception to ensure the user wrote into our buffer which is the case if we have them in
+    // our list. Other types of maps such as plain D3D11_MAP_WRITE and WRITE_NO_OVERWRITE require
+    // shadow buffers to detect changes and this will not have been initialised unless we began
+    // the map during an active frame capture.
     if(IsActiveCapturing(m_State))
     {
       if(it == m_OpenMaps.end() ||
