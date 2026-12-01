@@ -1126,6 +1126,19 @@ void WrappedID3D11DeviceContext::AddUsage(const ActionDescription &a)
       }
     }
 
+    for(int i = 0; i < D3D11_COMMONSHADER_SAMPLER_REGISTER_COUNT; i++)
+    {
+      if(sh.Samplers[i])
+      {
+        WrappedID3D11SamplerState *samp = (WrappedID3D11SamplerState *)sh.Samplers[i];
+        AddResourceUsage(samp->GetResourceID(), e, ResourceUsage::Sampler);
+      }
+    }
+
+    if(sh.Object)
+      AddResourceUsage(GetIDForDeviceChild(sh.Object), e,
+                       ResourceUsage(uint32_t(ResourceUsage::VS_Shader) + s));
+
     if(s == 5)
     {
       for(int i = 0; i < D3D11_1_UAV_SLOT_COUNT; i++)
