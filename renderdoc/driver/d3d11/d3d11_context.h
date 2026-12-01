@@ -259,6 +259,17 @@ private:
   void LatchSOProperties();
 
   void AddUsage(const ActionDescription &a);
+  void AddResourceBind(ResourceId prev, ResourceId cur, uint32_t eid)
+  {
+    if(prev != ResourceId())
+      AddResourceUsage(prev, eid, ResourceUsage::UnBind);
+    if(cur != ResourceId())
+      AddResourceUsage(cur, eid, ResourceUsage::Bind);
+  }
+  void AddEventResourceBind(ResourceId prev, ResourceId cur)
+  {
+    AddResourceBind(prev, cur, m_CurEventID);
+  }
   void AddEventResourceUsage(ResourceId id, ResourceUsage usage)
   {
     AddResourceUsage(id, m_CurEventID, usage);
