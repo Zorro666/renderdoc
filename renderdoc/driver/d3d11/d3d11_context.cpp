@@ -1162,6 +1162,18 @@ void WrappedID3D11DeviceContext::AddUsage(const ActionDescription &a)
       }
     }
 
+    for(int i = 0; i < D3D11_COMMONSHADER_SAMPLER_REGISTER_COUNT; i++)
+    {
+      if(sh.Samplers[i])
+      {
+        WrappedID3D11SamplerState *samp = (WrappedID3D11SamplerState *)sh.Samplers[i];
+        AddResourceUsage(samp->GetResourceID(), e, ResourceUsage::Sampler);
+      }
+    }
+
+    if(sh.Object)
+      AddResourceUsage(GetIDForDeviceChild(sh.Object), e, SHUsage(s));
+
     if(s == 5)
     {
       for(int i = 0; i < D3D11_1_UAV_SLOT_COUNT; i++)
@@ -1182,6 +1194,9 @@ void WrappedID3D11DeviceContext::AddUsage(const ActionDescription &a)
 
   //////////////////////////////
   // IA
+
+  if(pipe->IA.Layout)
+    AddResourceUsage(GetIDForDeviceChild(pipe->IA.Layout), e, ResourceUsage::InputAssemblerLayout);
 
   if(a.flags & ActionFlags::Indexed && pipe->IA.IndexBuffer != NULL)
     AddResourceUsage(GetIDForDeviceChild(pipe->IA.IndexBuffer), e, ResourceUsage::IndexBuffer);
