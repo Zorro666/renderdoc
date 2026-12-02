@@ -1063,10 +1063,19 @@ bool WrappedID3D11DeviceContext::ProcessChunk(ReadSerialiser &ser, D3D11Chunk ch
       if(m_ActionStack.size() > 1)
         m_ActionStack.pop_back();
     }
-
-    // annotations don't add events
-    if(!m_AddedAction && chunk != D3D11Chunk::SetCommandAnnotation)
-      AddEvent();
+    else if(chunk == D3D11Chunk::SetCommandAnnotation)
+    {
+      // annotations don't add events
+    }
+    else if((SystemChunk)chunk == SystemChunk::CaptureEnd)
+    {
+      // don't add this as an APIEvent
+    }
+    else
+    {
+      if(!m_AddedAction)
+        AddEvent();
+    }
   }
 
   m_AddedAction = false;
@@ -1276,6 +1285,7 @@ void WrappedID3D11DeviceContext::AddEvent()
   {
     m_Events.resize(apievent.eventId + 1);
     m_Events[apievent.eventId] = apievent;
+    AddResourceUsage(GetResourceID(), apievent.eventId, ResourceUsage::Recorded);
   }
 }
 
