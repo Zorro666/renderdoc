@@ -1544,6 +1544,7 @@ rdcarray<PixelModification> ReplayController::PixelHistory(ResourceId target, ui
       case ResourceUsage::BufferView:
       case ResourceUsage::CounterBuffer:
       case ResourceUsage::PredicationSrc:
+      case ResourceUsage::InputAssemblerLayout:
       case ResourceUsage::Pipeline:
       case ResourceUsage::PipelineLayout:
       case ResourceUsage::DescriptorStore:

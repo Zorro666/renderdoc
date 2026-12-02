@@ -3109,6 +3109,10 @@ Note that a resource may be used for more than one thing in one event, see :clas
 
   A resource for Prediction in D3D12.
 
+.. data:: InputAssemblerLayout
+
+  Input Assembler Layout resource in D3D11.
+
 .. data:: Bind
 
   The resource is bound i.e. as a resource to the render state or memory bound to a resource.
@@ -3159,7 +3163,7 @@ Note that a resource may be used for more than one thing in one event, see :clas
 
 .. data:: Close
 
-  The resource is closed i.e. Command List.
+  The resource is closed/finished i.e. Command List.
 
 .. data:: Submit
 
@@ -3257,6 +3261,7 @@ enum class ResourceUsage : uint32_t
   BufferView,
   CounterBuffer,
   PredicationSrc,
+  InputAssemblerLayout,
 
   UnBind,
   Bind,

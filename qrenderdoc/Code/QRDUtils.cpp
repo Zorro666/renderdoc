@@ -1640,6 +1640,7 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::BufferView: return lit("BufferView");
       case ResourceUsage::CounterBuffer: return lit("Counter UAV");
       case ResourceUsage::PredicationSrc: return lit("Predication Source");
+      case ResourceUsage::InputAssemblerLayout: return lit("Input Assembler Layout");
       case ResourceUsage::Bind: return lit("Bind");
       case ResourceUsage::UnBind: return lit("UnBind");
       case ResourceUsage::GetStatus: return lit("Get Status");
@@ -1743,6 +1744,7 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::BufferView: return lit("BufferView");
       case ResourceUsage::CounterBuffer: return lit("Counter Buffer");
       case ResourceUsage::PredicationSrc: return lit("Predication Source");
+      case ResourceUsage::InputAssemblerLayout: return lit("Input Assembler Layout");
       case ResourceUsage::Bind: return lit("Bind");
       case ResourceUsage::UnBind: return lit("UnBind");
       case ResourceUsage::GetStatus: return lit("Get Status");

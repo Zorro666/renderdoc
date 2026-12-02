@@ -921,6 +921,7 @@ rdcstr DoStringise(const ResourceUsage &el)
     STRINGISE_ENUM_CLASS_NAMED(BufferView, "Buffer View");
     STRINGISE_ENUM_CLASS_NAMED(CounterBuffer, "Counter Buffer");
     STRINGISE_ENUM_CLASS_NAMED(PredicationSrc, "Predication Source");
+    STRINGISE_ENUM_CLASS_NAMED(InputAssemblerLayout, "Input Assembler Layout ");
 
     STRINGISE_ENUM_CLASS_NAMED(Bind, "Bind");
     STRINGISE_ENUM_CLASS_NAMED(UnBind, "UnBind");
