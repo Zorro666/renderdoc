@@ -5599,6 +5599,7 @@ void WrappedOpenGL::AddUsage(const ActionDescription &a)
 
     const ShaderReflection *refl[NumShaderStages] = {NULL};
     GLuint progForStage[NumShaderStages] = {};
+    ResourceId progIdForStage[NumShaderStages] = {};
 
     GLuint curProg = 0;
     GL.glGetIntegerv(eGL_CURRENT_PROGRAM, (GLint *)&curProg);
@@ -5616,6 +5617,8 @@ void WrappedOpenGL::AddUsage(const ActionDescription &a)
         const WrappedOpenGL::PipelineData &pipeDetails =
             GetPipeline(rm->GetResID(ProgramPipeRes(ctx, curProg)));
 
+        AddResourceUsage(rm->GetResID(ProgramPipeRes(ctx, curProg)), e, ResourceUsage::Pipeline);
+
         for(int i = firstShader; i < firstShader + numShaders; i++)
         {
           if(pipeDetails.stageShaders[i] != ResourceId())
@@ -5624,6 +5627,7 @@ void WrappedOpenGL::AddUsage(const ActionDescription &a)
 
             refl[i] = GetShader(pipeDetails.stageShaders[i]).GetReflection();
             progForStage[i] = curProg;
+            progIdForStage[i] = pipeDetails.stagePrograms[i];
           }
         }
       }
@@ -5639,6 +5643,7 @@ void WrappedOpenGL::AddUsage(const ActionDescription &a)
         {
           refl[i] = GetShader(progDetails.stageShaders[i]).GetReflection();
           progForStage[i] = curProg;
+          progIdForStage[i] = rm->GetResID(ProgramRes(ctx, curProg));
         }
       }
     }
@@ -5728,8 +5733,21 @@ void WrappedOpenGL::AddUsage(const ActionDescription &a)
 
           if(texList != NULL && slot < listSize && texList[slot].name != 0)
             AddResourceUsage(rm->GetResID(texList[slot]), e, ro);
+
+          ResourceId sampId = rm->GetResID(rs.Samplers[slot]);
+          if(sampId != ResourceId())
+            AddResourceUsage(sampId, e, ResourceUsage::Sampler);
         }
+
+        AddResourceUsage(refl[i]->resourceId, e, SHUsage(i));
+        AddResourceUsage(progIdForStage[i], e, SHUsage(i));
       }
+    }
+    if(!isDispatch)
+    {
+      ResourceId vaoId = rm->GetResID(rs.VAO);
+      if(vaoId != ResourceId())
+        AddResourceUsage(rm->GetResID(rs.VAO), e, ResourceUsage::VertexArrayObject);
     }
   }
 
