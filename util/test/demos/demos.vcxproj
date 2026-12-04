@@ -147,6 +147,7 @@
     <ClCompile Include="d3d11\d3d11_parameter_zoo.cpp" />
     <ClCompile Include="d3d11\d3d11_pixel_history.cpp" />
     <ClCompile Include="d3d11\d3d11_primitiveid.cpp" />
+    <ClCompile Include="d3d11\d3d11_resource_usage.cpp" />
     <ClCompile Include="d3d11\d3d11_shader_debug_zoo.cpp" />
     <ClCompile Include="d3d11\d3d11_overlay_test.cpp" />
     <ClCompile Include="d3d11\d3d11_primitive_restart.cpp" />
@@ -228,6 +229,7 @@
     <ClCompile Include="d3d12\d3d12_vrs.cpp" />
     <ClCompile Include="d3d12\d3d12_workgroup_zoo.cpp" />
     <ClCompile Include="d3d12\d3d12_write_subresource.cpp" />
+    <ClCompile Include="d3d12\d3d12_resource_usage.cpp" />
     <ClCompile Include="dx\d3d_helpers.cpp" />
     <ClCompile Include="3rdparty\glad\glad.c" />
     <ClCompile Include="3rdparty\glad\glad_egl.c">
@@ -267,6 +269,7 @@
     <ClCompile Include="gl\gl_queries_in_use.cpp" />
     <ClCompile Include="gl\gl_renderbuffer_zoo.cpp" />
     <ClCompile Include="gl\gl_resource_lifetimes.cpp" />
+    <ClCompile Include="gl\gl_resource_usage.cpp" />
     <ClCompile Include="gl\gl_runtime_bind_prog_to_pipe.cpp" />
     <ClCompile Include="gl\gl_separable_geometry_shader.cpp" />
     <ClCompile Include="gl\gl_shader_debug_zoo.cpp" />
