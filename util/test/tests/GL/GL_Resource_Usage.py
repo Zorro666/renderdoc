@@ -66,12 +66,31 @@ class GL_Resource_Usage(rdtest.Resource_Usage):
                 elif res.type == rd.ResourceType.Buffer:
                     if res.name == "Vertex Buffer":
                         expectedUsage = [(eid, rd.ResourceUsage.VertexBuffer) for eid in drawEIDs]
+                    elif res.name == "Index Buffer":
+                        expectedUsage = [(eid, rd.ResourceUsage.IndexBuffer) for eid in indexedEIDs]
+                    elif res.name == "Indirect Buffer":
+                        expectedUsage = [(eid, rd.ResourceUsage.Indirect) for eid in indirectEIDs]
+                    elif res.name == "VS UsedUAV Buffer":
+                        expectedUsage = [(eid, rd.ResourceUsage.VS_RWResource) for eid in drawEIDs]
+                    elif res.name == "PS UsedUAV Buffer":
+                        expectedUsage = [(eid, rd.ResourceUsage.PS_RWResource) for eid in drawEIDs]
+                    elif res.name == "CS UsedUAV Buffer":
+                        expectedUsage = [(eid, rd.ResourceUsage.CS_RWResource) for eid in dispatchEIDs]
+                    elif res.name == "UsedCBV Buffer":
+                        expectedUsage = [(eid, rd.ResourceUsage.VS_Constants) for eid in drawEIDs]
+                        expectedUsage += [(eid, rd.ResourceUsage.PS_Constants) for eid in drawEIDs]
+                        expectedUsage += [(eid, rd.ResourceUsage.CS_Constants) for eid in dispatchEIDs]
                     else:
                         expectedUsage = []
                 elif res.type == rd.ResourceType.Shader:
                     expectedUsage = []
                 elif res.type == rd.ResourceType.Texture:
-                    expectedUsage = []
+                    if res.name == "UsedSRV Texture":
+                        expectedUsage = [(eid, rd.ResourceUsage.VS_Resource) for eid in drawEIDs]
+                        expectedUsage += [(eid, rd.ResourceUsage.PS_Resource) for eid in drawEIDs]
+                        expectedUsage += [(eid, rd.ResourceUsage.CS_Resource) for eid in dispatchEIDs]
+                    else:
+                        expectedUsage = []
                 elif res.type == rd.ResourceType.Device:
                     expectedUsage = []
                 elif res.type == rd.ResourceType.SwapchainImage:
