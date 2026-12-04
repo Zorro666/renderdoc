@@ -57,7 +57,7 @@ v2f main(vertin IN)
 {
 	v2f OUT = (v2f)0;
 
-    int ZERO = floor(abs(IN.pos.x)/(abs(IN.pos.y)+1.0e-6f));
+    int ZERO = floor(abs(IN.pos.x)/(abs(IN.pos.x)+1.0e-6f));
     int ONE = ZERO + 1;
 
 	OUT.pos = float4(IN.pos.xyz, 1);
