@@ -48,12 +48,12 @@ class GL_Resource_Usage(rdtest.Resource_Usage):
         clearEIDs = self.prune_and_sort(clearEIDs)
 
         action = self.find_action("Draw")
-        self.set_event(action.eventId, False)
+        self.set_event(action.eventId+1, False)
         defaultVS = self.controller.GetPipelineState().GetShader(rd.ShaderStage.Vertex)
-        defaultPS = self.controller.GetPipelineState().GetShader(rd.ShaderStage.Pixel)
+        defaultFS = self.controller.GetPipelineState().GetShader(rd.ShaderStage.Pixel)
 
         action = self.find_action("Dispatch")
-        self.set_event(action.eventId, False)
+        self.set_event(action.eventId+1, False)
         defaultCS = self.controller.GetPipelineState().GetShader(rd.ShaderStage.Compute)
 
         with rdtest.log.auto_section("Checking Resource Usage"):
@@ -62,7 +62,13 @@ class GL_Resource_Usage(rdtest.Resource_Usage):
                 if res.type == rd.ResourceType.DescriptorStore:
                     expectedUsage = []
                 elif res.type == rd.ResourceType.StateObject:
-                    expectedUsage = []
+                    if res.name == "Default Program":
+                        expectedUsage = [(eid, rd.ResourceUsage.VS_Shader) for eid in drawEIDs]
+                        expectedUsage += [(eid, rd.ResourceUsage.PS_Shader) for eid in drawEIDs]
+                    elif res.name == "CS Program":
+                        expectedUsage = [(eid, rd.ResourceUsage.CS_Shader) for eid in dispatchEIDs]
+                    else:
+                        expectedUsage = []
                 elif res.type == rd.ResourceType.Buffer:
                     if res.name == "Vertex Buffer":
                         expectedUsage = [(eid, rd.ResourceUsage.VertexBuffer) for eid in drawEIDs]
@@ -72,7 +78,7 @@ class GL_Resource_Usage(rdtest.Resource_Usage):
                         expectedUsage = [(eid, rd.ResourceUsage.Indirect) for eid in indirectEIDs]
                     elif res.name == "VS UsedUAV Buffer":
                         expectedUsage = [(eid, rd.ResourceUsage.VS_RWResource) for eid in drawEIDs]
-                    elif res.name == "PS UsedUAV Buffer":
+                    elif res.name == "FS UsedUAV Buffer":
                         expectedUsage = [(eid, rd.ResourceUsage.PS_RWResource) for eid in drawEIDs]
                     elif res.name == "CS UsedUAV Buffer":
                         expectedUsage = [(eid, rd.ResourceUsage.CS_RWResource) for eid in dispatchEIDs]
@@ -83,7 +89,14 @@ class GL_Resource_Usage(rdtest.Resource_Usage):
                     else:
                         expectedUsage = []
                 elif res.type == rd.ResourceType.Shader:
-                    expectedUsage = []
+                    if res.resourceId == defaultVS:
+                        expectedUsage += [(eid, rd.ResourceUsage.VS_Shader) for eid in drawEIDs]
+                    elif res.resourceId == defaultFS:
+                        expectedUsage += [(eid, rd.ResourceUsage.PS_Shader) for eid in drawEIDs]
+                    elif res.resourceId == defaultCS:
+                        expectedUsage += [(eid, rd.ResourceUsage.CS_Shader) for eid in dispatchEIDs]
+                    else:
+                        expectedUsage = []
                 elif res.type == rd.ResourceType.Texture:
                     if res.name == "UsedSRV Texture":
                         expectedUsage = [(eid, rd.ResourceUsage.VS_Resource) for eid in drawEIDs]

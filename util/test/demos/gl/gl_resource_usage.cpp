@@ -95,12 +95,12 @@ in v2f_block
 
 layout(location = 0) out vec4 Color;
 
-layout(binding = 4, std430) buffer PSUsedUAV {
-    vec4 psUsedUAV[];
+layout(binding = 4, std430) buffer FSUsedUAV {
+    vec4 fsUsedUAV[];
 };
 
-layout(binding = 5, std430) buffer PSUnUsedUAV {
-    vec4 psUnUsedUAV[];
+layout(binding = 5, std430) buffer FSUnUsedUAV {
+    vec4 fsUnUsedUAV[];
 };
 
 layout(binding = 0, std140) uniform UsedCBV
@@ -121,8 +121,8 @@ void main()
 	Color = vertIn.col;
 
     Color *= texture(usedSRV, vertIn.uv.xy);
-    Color *= psUsedUAV[int(vertIn.uv.x)];
-    Color *= psUsedUAV[int(vertIn.uv.y)];
+    Color *= fsUsedUAV[int(vertIn.uv.x)];
+    Color *= fsUsedUAV[int(vertIn.uv.y)];
     Color += usedCBV.data;
     Color /= 128.0;
 }
@@ -203,7 +203,9 @@ void main()
     ConfigureDefaultVAO();
 
     GLuint program = MakeProgram(vertex, pixel);
+    glObjectLabel(GL_PROGRAM, program, -1, "Default Program");
     GLuint csProgram = MakeProgram(compute);
+    glObjectLabel(GL_PROGRAM, csProgram, -1, "CS Program");
 
     float col[] = {0.2f, 0.2f, 0.2f, 1.0f};
     float textureColourData[4 * 4 * 4];
@@ -262,10 +264,10 @@ void main()
     glBufferData(GL_SHADER_STORAGE_BUFFER, sizeof(data), &data, GL_STATIC_DRAW);
     glObjectLabel(GL_BUFFER, vsUsedUAV, -1, "VS UsedUAV Buffer");
 
-    GLuint psUsedUAV = MakeBuffer();
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, psUsedUAV);
+    GLuint fsUsedUAV = MakeBuffer();
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, fsUsedUAV);
     glBufferData(GL_SHADER_STORAGE_BUFFER, sizeof(data), &data, GL_STATIC_DRAW);
-    glObjectLabel(GL_BUFFER, psUsedUAV, -1, "PS UsedUAV Buffer");
+    glObjectLabel(GL_BUFFER, fsUsedUAV, -1, "FS UsedUAV Buffer");
 
     GLuint csUsedUAV = MakeBuffer();
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, csUsedUAV);
@@ -278,10 +280,10 @@ void main()
     glBufferData(GL_SHADER_STORAGE_BUFFER, sizeof(empty), &empty, GL_STATIC_DRAW);
     glObjectLabel(GL_BUFFER, vsUnUsedUAV, -1, "VS UnUsedUAV Buffer");
 
-    GLuint psUnUsedUAV = MakeBuffer();
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, psUnUsedUAV);
+    GLuint fsUnUsedUAV = MakeBuffer();
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, fsUnUsedUAV);
     glBufferData(GL_SHADER_STORAGE_BUFFER, sizeof(empty), &empty, GL_STATIC_DRAW);
-    glObjectLabel(GL_BUFFER, psUnUsedUAV, -1, "PS UnUsedUAV Buffer");
+    glObjectLabel(GL_BUFFER, fsUnUsedUAV, -1, "FS UnUsedUAV Buffer");
 
     GLuint csUnUsedUAV = MakeBuffer();
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, csUnUsedUAV);
@@ -313,10 +315,10 @@ void main()
       glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, vsUsedUAV);
       // layout(binding = 3, std430) buffer VSUnUsedUAV
       glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, vsUnUsedUAV);
-      // layout(binding = 4, std430) buffer PSUsedUAV
-      glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, psUsedUAV);
-      // layout(binding = 5, std430) buffer PSUnUsedUAV
-      glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 5, psUnUsedUAV);
+      // layout(binding = 4, std430) buffer FSUsedUAV
+      glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, fsUsedUAV);
+      // layout(binding = 5, std430) buffer FSUnUsedUAV
+      glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 5, fsUnUsedUAV);
 
       // layout(binding = 0, std140) uniform UsedCBV
       glBindBufferBase(GL_UNIFORM_BUFFER, 0, usedCBV);
