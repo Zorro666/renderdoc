@@ -3351,6 +3351,23 @@ constexpr inline ResourceUsage RWResUsage(ShaderStage stage)
   return RWResUsage(uint32_t(stage));
 }
 
+template <typename integer>
+constexpr inline ResourceUsage SHUsage(integer stage)
+{
+  return ResourceUsage(uint32_t(ResourceUsage::VS_Shader) + stage);
+}
+
+DOCUMENT(R"(Calculate the ``ResourceUsage`` Shader value for a given shader stage.
+
+:param ShaderStage stage: The shader stage.
+:return: The usage Shader value at a given shader stage.
+:rtype: ResourceUsage
+)");
+constexpr inline ResourceUsage SHUsage(ShaderStage stage)
+{
+  return SHUsage(uint32_t(stage));
+}
+
 DOCUMENT(R"(What kind of visualisation to use when rendering a mesh.
 
 .. data:: NoSolid
