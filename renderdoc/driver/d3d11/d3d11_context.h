@@ -259,6 +259,7 @@ private:
   void LatchSOProperties();
 
   void AddUsage(const ActionDescription &a);
+  void AddUnbindUsageFromRenderStateChange(const D3D11RenderState &prevRS);
   void AddResourceBind(ResourceId prev, ResourceId cur, uint32_t eid)
   {
     if(prev != ResourceId())
