@@ -218,8 +218,12 @@ bool WrappedOpenGL::Serialise_glBindBuffer(SerialiserType &ser, GLenum target, G
       // if we're just loading, make sure not to trample state (e.g. element array buffer
       // binding in a VAO), since this is just a bind-to-create chunk.
       GLuint prevbuf = 0;
-      if(IsLoading(m_State) && m_CurEventID == 0)
+      if(IsLoading(m_State))
+      {
         GL.glGetIntegerv(BufferBinding(target), (GLint *)&prevbuf);
+        if(m_CurEventID > 0)
+          AddEventResourceBind(BufferRes(GetCtx(), prevbuf), buffer);
+      }
 
       GL.glBindBuffer(target, buffer.name);
 
@@ -1291,6 +1295,12 @@ bool WrappedOpenGL::Serialise_glBindBufferBase(SerialiserType &ser, GLenum targe
 
   if(IsReplayingAndReading())
   {
+    if(IsAddingEvents())
+    {
+      GLuint prevbuf = 0;
+      GL.glGetIntegeri_v(BufferBinding(target), index, (GLint *)&prevbuf);
+      AddEventResourceBind(BufferRes(GetCtx(), prevbuf), buffer);
+    }
     GL.glBindBufferBase(target, index, buffer.name);
 
     AddResourceInitChunk(buffer);
@@ -1434,6 +1444,12 @@ bool WrappedOpenGL::Serialise_glBindBufferRange(SerialiserType &ser, GLenum targ
 
   if(IsReplayingAndReading())
   {
+    if(IsAddingEvents())
+    {
+      GLuint prevbuf = 0;
+      GL.glGetIntegeri_v(BufferBinding(target), index, (GLint *)&prevbuf);
+      AddEventResourceBind(BufferRes(GetCtx(), prevbuf), buffer);
+    }
     GL.glBindBufferRange(target, index, buffer.name, (GLintptr)offset, (GLsizeiptr)size);
 
     AddResourceInitChunk(buffer);
@@ -1594,6 +1610,15 @@ bool WrappedOpenGL::Serialise_glBindBuffersBase(SerialiserType &ser, GLenum targ
       bufs.push_back(buffers[i].name);
 
       AddResourceInitChunk(buffers[i]);
+    }
+    if(IsAddingEvents())
+    {
+      for(GLsizei i = 0; i < count; i++)
+      {
+        GLuint prevbuf = 0;
+        GL.glGetIntegeri_v(BufferBinding(target), first + i, (GLint *)&prevbuf);
+        AddEventResourceBind(BufferRes(GetCtx(), prevbuf), buffers[i]);
+      }
     }
 
     GL.glBindBuffersBase(target, first, count, bufs.data());
@@ -1812,6 +1837,16 @@ bool WrappedOpenGL::Serialise_glBindBuffersRange(SerialiserType &ser, GLenum tar
         sz.push_back((GLintptr)sizes[i]);
     }
 
+    if(IsAddingEvents())
+    {
+      for(GLsizei i = 0; i < count; i++)
+      {
+        GLuint prevbuf = 0;
+        GL.glGetIntegeri_v(BufferBinding(target), first + i, (GLint *)&prevbuf);
+        AddEventResourceBind(BufferRes(GetCtx(), prevbuf),
+                             !buffers.empty() ? buffers[i] : GLResource());
+      }
+    }
     GL.glBindBuffersRange(target, first, count, bufs.empty() ? NULL : bufs.data(),
                           offs.empty() ? NULL : offs.data(), sz.empty() ? NULL : sz.data());
   }
@@ -3354,6 +3389,12 @@ bool WrappedOpenGL::Serialise_glBindTransformFeedback(SerialiserType &ser, GLenu
 
   if(IsReplayingAndReading())
   {
+    if(IsAddingEvents())
+    {
+      GLuint prevbuf = 0;
+      GL.glGetIntegerv(BufferBinding(target), (GLint *)&prevbuf);
+      AddEventResourceBind(BufferRes(GetCtx(), prevbuf), xfb);
+    }
     GL.glBindTransformFeedback(target, xfb.name);
   }
 
@@ -4638,6 +4679,12 @@ bool WrappedOpenGL::Serialise_glBindVertexArray(SerialiserType &ser, GLuint vaob
     if(vaobj.name == 0)
       vaobj.name = m_Global_VAO0;
 
+    if(IsAddingEvents())
+    {
+      GLuint prev = 0;
+      GL.glGetIntegerv(eGL_VERTEX_ARRAY_BINDING, (GLint *)&prev);
+      AddEventResourceBind(VertexArrayRes(GetCtx(), prev), vaobj);
+    }
     GL.glBindVertexArray(vaobj.name);
   }
 
@@ -4705,6 +4752,13 @@ bool WrappedOpenGL::Serialise_glVertexArrayElementBuffer(SerialiserType &ser, GL
     {
       m_Buffers[GetResourceManager()->GetResID(buffer)].curType = eGL_ELEMENT_ARRAY_BUFFER;
       m_Buffers[GetResourceManager()->GetResID(buffer)].creationFlags |= BufferCategory::Index;
+    }
+
+    if(IsAddingEvents())
+    {
+      GLuint prev = 0;
+      GL.glGetIntegerv(eGL_ELEMENT_ARRAY_BUFFER_BINDING, (GLint *)&prev);
+      AddEventResourceBind(BufferRes(GetCtx(), prev), buffer);
     }
 
     // use ARB_direct_state_access functions here as we use EXT_direct_state_access elsewhere. If
@@ -4783,6 +4837,19 @@ bool WrappedOpenGL::Serialise_glVertexArrayBindVertexBufferEXT(SerialiserType &s
     {
       m_Buffers[GetResourceManager()->GetResID(buffer)].curType = eGL_ARRAY_BUFFER;
       m_Buffers[GetResourceManager()->GetResID(buffer)].creationFlags |= BufferCategory::Vertex;
+    }
+    if(IsAddingEvents())
+    {
+      GLuint prevVAO = 0;
+      GL.glGetIntegerv(eGL_VERTEX_ARRAY_BINDING, (GLint *)&prevVAO);
+
+      GL.glBindVertexArray(vaobj.name);
+
+      GLuint prev = 0;
+      GL.glGetIntegeri_v(eGL_ARRAY_BUFFER_BINDING, bindingindex, (GLint *)&prev);
+      AddEventResourceBind(BufferRes(GetCtx(), prev), buffer);
+
+      GL.glBindVertexArray(prevVAO);
     }
 
     GL.glVertexArrayBindVertexBufferEXT(vaobj.name, bindingindex, buffer.name, (GLintptr)offset,
@@ -4919,6 +4986,22 @@ bool WrappedOpenGL::Serialise_glVertexArrayVertexBuffers(SerialiserType &ser, GL
     if(vaobj.name == 0)
       vaobj.name = m_Global_VAO0;
 
+    if(IsAddingEvents())
+    {
+      GLuint prevVAO = 0;
+      GL.glGetIntegerv(eGL_VERTEX_ARRAY_BINDING, (GLint *)&prevVAO);
+
+      GL.glBindVertexArray(vaobj.name);
+
+      for(GLsizei i = 0; i < count; i++)
+      {
+        GLuint prev = 0;
+        GL.glGetIntegeri_v(eGL_ARRAY_BUFFER_BINDING, first + i, (GLint *)&prev);
+        AddEventResourceBind(BufferRes(GetCtx(), prev), !buffers.empty() ? buffers[i] : GLResource());
+      }
+
+      GL.glBindVertexArray(prevVAO);
+    }
     // use ARB_direct_state_access functions here as we use EXT_direct_state_access elsewhere. If
     // we are running without ARB_dsa support, these functions are emulated in the obvious way. This
     // is necessary since these functions can be serialised even if ARB_dsa was not used originally,
