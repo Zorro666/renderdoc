@@ -365,6 +365,9 @@ private:
   // This tracks whatever is the FBO for the last bound context
   GLuint m_CurrentDefaultFBO;
 
+  // Only used by ResourceUsage during loading to track current context
+  ResourceId m_LoadingCurrentContextID;
+
   GLuint m_IndirectBuffer = 0;
   GLsizeiptr m_IndirectBufferSize = 0;
   void BindIndirectBuffer(GLsizeiptr bufLength);

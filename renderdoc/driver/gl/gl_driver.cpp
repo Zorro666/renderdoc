@@ -1443,6 +1443,14 @@ bool WrappedOpenGL::Serialise_ContextConfiguration(SerialiserType &ser, void *ct
     m_CurrentDefaultFBO = GetResourceManager()->GetResource(FBO).name;
   }
 
+  if(IsAddingEvents())
+  {
+    if(m_LoadingCurrentContextID != ResourceId())
+      AddEventResourceUsage(m_LoadingCurrentContextID, ResourceUsage::UnBind);
+    AddEventResourceUsage(Context, ResourceUsage::Bind);
+    m_LoadingCurrentContextID = Context;
+  }
+
   return true;
 }
 
