@@ -79,6 +79,9 @@ bool WrappedOpenGL::Serialise_glFenceSync(SerialiserType &ser, GLsync real, GLen
     GLResource res = SyncRes(GetCtx(), name);
 
     AddResource(sync, ResourceType::Sync, "Sync");
+
+    if(IsAddingEvents())
+      AddEventResourceUsage(sync, ResourceUsage::Wait);
   }
 
   return true;
@@ -125,6 +128,9 @@ bool WrappedOpenGL::Serialise_glClientWaitSync(SerialiserType &ser, GLsync sync_
   {
     GLResource res = GetResourceManager()->GetResource(sync);
     GL.glClientWaitSync(GetResourceManager()->GetSync(res.name), flags, timeout);
+
+    if(IsAddingEvents())
+      AddEventResourceUsage(sync, ResourceUsage::Wait);
   }
 
   return true;
@@ -161,6 +167,9 @@ bool WrappedOpenGL::Serialise_glWaitSync(SerialiserType &ser, GLsync sync_, GLbi
   {
     GLResource res = GetResourceManager()->GetResource(sync);
     GL.glWaitSync(GetResourceManager()->GetSync(res.name), flags, timeout);
+
+    if(IsAddingEvents())
+      AddEventResourceUsage(sync, ResourceUsage::Wait);
   }
 
   return true;
@@ -314,6 +323,9 @@ bool WrappedOpenGL::Serialise_glBeginQuery(SerialiserType &ser, GLenum target, G
       GL.glBeginQuery(target, query.name);
       m_ActiveQueries[QueryIdx(target)][0] = true;
     }
+
+    if(IsAddingEvents())
+      AddEventResourceUsage(GetResourceManager()->GetResID(query), ResourceUsage::Begin);
   }
 
   return true;
@@ -354,6 +366,9 @@ bool WrappedOpenGL::Serialise_glBeginQueryIndexed(SerialiserType &ser, GLenum ta
       GL.glBeginQueryIndexed(target, index, query.name);
       m_ActiveQueries[QueryIdx(target)][index] = true;
     }
+
+    if(IsAddingEvents())
+      AddEventResourceUsage(GetResourceManager()->GetResID(query), ResourceUsage::Begin);
   }
 
   return true;
@@ -457,6 +472,10 @@ bool WrappedOpenGL::Serialise_glBeginConditionalRender(SerialiserType &ser, GLui
   {
     m_ActiveConditional = true;
     GL.glBeginConditionalRender(query.name, mode);
+
+    // Note there is no equivalent ResourceUsage::End
+    if(IsAddingEvents())
+      AddEventResourceUsage(GetResourceManager()->GetResID(query), ResourceUsage::Begin);
   }
 
   return true;
@@ -518,6 +537,9 @@ bool WrappedOpenGL::Serialise_glQueryCounter(SerialiserType &ser, GLuint query_,
   {
     if(!m_FetchCounters)
       GL.glQueryCounter(query.name, target);
+
+    if(IsAddingEvents())
+      AddEventResourceUsage(GetResourceManager()->GetResID(query), ResourceUsage::ReadCounter);
   }
 
   return true;
