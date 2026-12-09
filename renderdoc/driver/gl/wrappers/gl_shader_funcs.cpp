@@ -1665,6 +1665,12 @@ bool WrappedOpenGL::Serialise_glUseProgram(SerialiserType &ser, GLuint programHa
 
   if(IsReplayingAndReading())
   {
+    if(IsAddingEvents())
+    {
+      GLuint prev = 0;
+      GL.glGetIntegerv(eGL_CURRENT_PROGRAM, (GLint *)&prev);
+      AddEventResourceBind(ProgramRes(GetCtx(), prev), program);
+    }
     GL.glUseProgram(program.name);
   }
 
@@ -1795,6 +1801,25 @@ bool WrappedOpenGL::Serialise_glUseProgramStages(SerialiserType &ser, GLuint pip
 
   if(IsReplayingAndReading())
   {
+    if(IsAddingEvents())
+    {
+      rdcarray<GLuint> prevProgs;
+      for(size_t s = 0; s < NumShaderStages; s++)
+      {
+        if(stages & ShaderBit(s))
+        {
+          GLuint prev = 0;
+          glGetProgramPipelineiv(pipeline.name, ShaderEnum(s), (GLint *)&prev);
+          if(prev && !prevProgs.contains(prev))
+          {
+            AddEventResourceUsage(GetResourceManager()->GetResID(ProgramRes(GetCtx(), prev)),
+                                  ResourceUsage::UnBind);
+            prevProgs.push_back(prev);
+          }
+        }
+      }
+    }
+
     if(program.name)
     {
       ResourceId livePipeId = GetResourceManager()->GetResID(pipeline);
@@ -1820,6 +1845,9 @@ bool WrappedOpenGL::Serialise_glUseProgramStages(SerialiserType &ser, GLuint pip
       }
 
       GL.glUseProgramStages(pipeline.name, stages, program.name);
+
+      if(IsAddingEvents())
+        AddEventResourceUsage(liveProgId, ResourceUsage::Bind);
     }
     else
     {
@@ -2055,6 +2083,12 @@ bool WrappedOpenGL::Serialise_glBindProgramPipeline(SerialiserType &ser, GLuint 
 
   if(IsReplayingAndReading())
   {
+    if(IsAddingEvents())
+    {
+      GLuint prev = 0;
+      GL.glGetIntegerv(eGL_PROGRAM_PIPELINE_BINDING, (GLint *)&prev);
+      AddEventResourceBind(ProgramPipeRes(GetCtx(), prev), pipeline);
+    }
     GL.glBindProgramPipeline(pipeline.name);
   }
 
