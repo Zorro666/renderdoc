@@ -2819,6 +2819,8 @@ bool WrappedOpenGL::Serialise_Present(SerialiserType &ser)
     action.flags |= ActionFlags::Present;
 
     AddAction(action);
+
+    AddEventResourceUsage(action.copyDestination, ResourceUsage::Present);
   }
 
   return true;
@@ -3736,6 +3738,9 @@ bool WrappedOpenGL::ProcessChunk(ReadSerialiser &ser, GLChunk chunk)
         action.copyDestination = GetResourceManager()->GetResID(TextureRes(GetCtx(), col));
 
         AddAction(action);
+
+        if(action.copyDestination != ResourceId())
+          AddEventResourceUsage(action.copyDestination, ResourceUsage::Present);
       }
       return true;
     }
