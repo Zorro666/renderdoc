@@ -903,6 +903,9 @@ bool WrappedOpenGL::Serialise_glSemaphoreParameterui64vEXT(SerialiserType &ser,
 
     GL.glSemaphoreParameterui64vEXT(semaphore.name, pname, params);
 
+    if(IsAddingEvents())
+      AddEventResourceUsage(GetResourceManager()->GetResID(semaphore), ResourceUsage::ReadCounter);
+
     AddResourceInitChunk(semaphore);
   }
 
@@ -1113,6 +1116,9 @@ bool WrappedOpenGL::Serialise_glWaitSemaphoreEXT(SerialiserType &ser, GLuint sem
     // them (just in case).
 
     GL.glFinish();
+
+    if(IsAddingEvents())
+      AddEventResourceUsage(GetResourceManager()->GetResID(semaphore), ResourceUsage::Wait);
   }
 
   return true;
@@ -1180,6 +1186,8 @@ bool WrappedOpenGL::Serialise_glSignalSemaphoreEXT(SerialiserType &ser, GLuint s
   {
     // nothing to do - we don't replay semaphores we just fully glFinish() when we need to wait on
     // them (just in case).
+    if(IsAddingEvents())
+      AddEventResourceUsage(GetResourceManager()->GetResID(semaphore), ResourceUsage::Signal);
   }
 
   return true;

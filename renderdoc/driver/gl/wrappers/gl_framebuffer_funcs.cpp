@@ -1547,6 +1547,12 @@ bool WrappedOpenGL::Serialise_glBindFramebuffer(SerialiserType &ser, GLenum targ
     if(framebuffer.name == 0)
       framebuffer.name = m_CurrentDefaultFBO;
 
+    if(IsAddingEvents())
+    {
+      GLuint prev = 0;
+      GL.glGetIntegerv(eGL_FRAMEBUFFER, (GLint *)&prev);
+      AddEventResourceBind(FramebufferRes(GetCtx(), prev), framebuffer);
+    }
     GL.glBindFramebuffer(target, framebuffer.name);
   }
 
@@ -1600,6 +1606,9 @@ bool WrappedOpenGL::Serialise_glFramebufferDrawBufferEXT(SerialiserType &ser,
     if(buf == eGL_BACK_LEFT || buf == eGL_BACK_RIGHT || buf == eGL_BACK || buf == eGL_FRONT_LEFT ||
        buf == eGL_FRONT_RIGHT || buf == eGL_FRONT)
       buf = eGL_COLOR_ATTACHMENT0;
+
+    if(IsAddingEvents())
+      AddEventResourceUsage(GetResourceManager()->GetResID(framebuffer), ResourceUsage::Bind);
 
     GL.glFramebufferDrawBufferEXT(framebuffer.name, buf);
 
@@ -1691,6 +1700,9 @@ bool WrappedOpenGL::Serialise_glFramebufferDrawBuffersEXT(SerialiserType &ser,
          buffers[i] == eGL_FRONT_LEFT || buffers[i] == eGL_FRONT_RIGHT || buffers[i] == eGL_FRONT)
         buffers[i] = eGL_COLOR_ATTACHMENT0;
     }
+
+    if(IsAddingEvents())
+      AddEventResourceUsage(GetResourceManager()->GetResID(framebuffer), ResourceUsage::Bind);
 
     GL.glFramebufferDrawBuffersEXT(framebuffer.name, n, bufs);
 

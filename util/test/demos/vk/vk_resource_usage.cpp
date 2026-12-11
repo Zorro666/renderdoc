@@ -24,7 +24,11 @@
 
 #include "vk_test.h"
 
-std::string simple_mesh = R"EOSHADER(
+RD_TEST(VK_Resource_Usage, VulkanGraphicsTest)
+{
+  static constexpr const char *Description = "Test resource usage in a variety of scenarios.";
+
+  std::string simple_mesh = R"EOSHADER(
 
 #version 460
 #extension GL_EXT_mesh_shader : require
@@ -65,7 +69,7 @@ void main()
 
 )EOSHADER";
 
-std::string simple_mesh_pixel = R"EOSHADER(
+  std::string simple_mesh_pixel = R"EOSHADER(
 
 #version 460
 
@@ -79,7 +83,7 @@ void main()
 
 )EOSHADER";
 
-std::string pixel = R"EOSHADER(
+  std::string pixel = R"EOSHADER(
 
 #version 460 core
 
@@ -102,7 +106,7 @@ void main()
 
 )EOSHADER";
 
-const std::string compute = R"EOSHADER(
+  const std::string compute = R"EOSHADER(
 
 #version 450 core
 
@@ -125,7 +129,7 @@ void main()
 
 )EOSHADER";
 
-const std::string computeWriteData = R"EOSHADER(
+  const std::string computeWriteData = R"EOSHADER(
 
 #version 430 core
 
@@ -201,10 +205,6 @@ void main()
 }
 
 )EOSHADER";
-
-RD_TEST(VK_Resource_Usage, VulkanGraphicsTest)
-{
-  static constexpr const char *Description = "Test resource usage in a variety of scenarios.";
 
   VkPhysicalDeviceNestedCommandBufferFeaturesEXT nestedFeats = {
       VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_NESTED_COMMAND_BUFFER_FEATURES_EXT,
@@ -656,6 +656,12 @@ RD_TEST(VK_Resource_Usage, VulkanGraphicsTest)
                        VmaAllocationCreateInfo({0, VMA_MEMORY_USAGE_CPU_TO_GPU}));
     setName(vb.buffer, "Vertex Buffer");
     BufferUpload(vb, (void *)vbData, sizeof(vbData));
+    AllocatedBuffer unusedVb(
+        this,
+        vkh::BufferCreateInfo(sizeof(vbData),
+                              VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT),
+        VmaAllocationCreateInfo({0, VMA_MEMORY_USAGE_CPU_TO_GPU}));
+    setName(unusedVb.buffer, "Unused Vertex Buffer");
 
     uint32_t indices[12] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
     AllocatedBuffer ib(this,
@@ -967,6 +973,7 @@ RD_TEST(VK_Resource_Usage, VulkanGraphicsTest)
       }
 
       VkCommandBuffer cmd = GetCommandBuffer();
+      setName(cmd, "Main Command Buffer");
 
       vkBeginCommandBuffer(cmd, vkh::CommandBufferBeginInfo());
       setMarker(cmd, "Resource Usage: Start");
@@ -1046,7 +1053,7 @@ RD_TEST(VK_Resource_Usage, VulkanGraphicsTest)
         pushMarker(cmd, "No Descriptor Set");
         {
           vkCmdSetScissor(cmd, 0, 1, &mainWindow->scissor);
-          vkh::cmdBindVertexBuffers(cmd, 0, {vb.buffer}, {0});
+          vkh::cmdBindVertexBuffers(cmd, 0, {vb.buffer, unusedVb.buffer}, {0, 0});
           vkCmdBindIndexBuffer(cmd, ib.buffer, 0, VK_INDEX_TYPE_UINT32);
           vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, noDescSetPipe);
 
@@ -1628,6 +1635,7 @@ RD_TEST(VK_Resource_Usage, VulkanGraphicsTest)
       Present();
     }
 
+    vkDestroyEvent(device, testEvent, NULL);
     vkDestroyFence(device, barrierCmdSubmitFence, NULL);
     vkDestroyCommandPool(device, barrierCmdPool, NULL);
 

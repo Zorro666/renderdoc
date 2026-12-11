@@ -2972,6 +2972,38 @@ Note that a resource may be used for more than one thing in one event, see :clas
 
   The resource is being used as a read-write resource in all shader stages.
 
+.. data:: VS_Shader
+
+  The :data:`vertex shader <ShaderStage.Vertex>`.
+
+.. data:: HS_Shader
+
+  The :data:`hull shader <ShaderStage.Hull>`.
+
+.. data:: DS_Shader
+
+  The :data:`domain shader <ShaderStage.Domain>`.
+
+.. data:: GS_Shader
+
+  The :data:`geometry shader <ShaderStage.Geometry>`.
+
+.. data:: PS_Shader
+
+  The :data:`pixel shader <ShaderStage.Pixel>`.
+
+.. data:: CS_Shader
+
+  The :data:`compute shader <ShaderStage.Compute>`.
+
+.. data:: TS_Shader
+
+  The amplification or :data:`task shader <ShaderStage.Task>`.
+
+.. data:: MS_Shader
+
+  The :data:`mesh shader <ShaderStage.Mesh>`.
+
 .. data:: InputTarget
 
   The resource is being read as an input target for reading from the target currently being written.
@@ -2987,6 +3019,10 @@ Note that a resource may be used for more than one thing in one event, see :clas
 .. data:: Indirect
 
   The resource is being used for indirect arguments.
+
+.. data:: TransformFeedback
+
+  The resource is being used for GL TransformFeedback.
 
 .. data:: Clear
 
@@ -3032,6 +3068,123 @@ Note that a resource may be used for more than one thing in one event, see :clas
 
   The resource is written from the CPU, either directly as mapped memory or indirectly via a
   synchronous update.
+
+.. data:: Pipeline
+
+  A Pipeline Object i.e. Vulkan :data:`VKPipeline <renderdoc.VKPipeline>`, D3D12 Pipeline, GL Program Pipeline.
+
+.. data:: PipelineLayout
+
+  The PipelineLayout used when creating a Pipeline Object.
+
+.. data:: DescriptorStore
+
+  A Descriptor collection resource i.e. Vukan :data:`VKDescriptorSet <renderdoc.VKDescriptorSet>`, D3D12 DescriptorHeap.
+
+.. data:: DescriptorSetLayout
+
+  The DescriptorSetLayout used when creating a Vulkan DescriptorSet.
+
+.. data:: RenderPass
+
+  The RenderPass Object in Vulkan :data: 'VKRenderPass <renderdoc.VKRenderPass>'.
+
+.. data:: Framebuffer
+
+  The FrameBuffer Object in Vulkan :data: 'VKFrameBuffer <renderdoc.VKFrameBuffer>'.
+
+.. data:: Sampler
+
+  A Sampler Object or GL Sampler binding.
+
+.. data:: ImageView
+
+  An ImageView Object in Vulkan.
+
+.. data:: BufferView
+
+  A BufferView Object in Vulkan.
+
+.. data:: CounterBuffer
+
+  A Buffer used as a Counter Resource in D3D12.
+
+.. data:: PredicationSrc
+
+  A resource for Prediction in D3D11/D3D12.
+
+.. data:: InputAssemblerLayout
+
+  Input Assembler Layout resource in D3D11.
+
+.. data:: VertexArrayObject
+
+  Vertex Array Object in GL.
+
+.. data:: Bind
+
+  The resource is bound i.e. as a resource to the render state or memory bound to a resource.
+
+.. data:: UnBind
+
+  The resource is unbound i.e. it was replaced in the render state.
+
+.. data:: GetStatus
+
+  Getting the status of a synchronisation resource i.e. Vulkan Fence.
+
+.. data:: ReadCounter
+
+  Reading the count value of a resource i.e. Vulkan/GL Semaphore, GL Query.
+
+.. data:: DescriptorStoreWrite
+
+  Updating a Descriptor collection resource i.e. Vukan :data:`VKDescriptorSet <renderdoc.VKDescriptorSet>`, D3D12 DescriptorHeap.
+
+.. data:: SparseBindingUpdate
+
+  Updating the Sparse Binding for a resource.
+
+.. data:: Marker
+
+  The resource is associated with a marker or label.
+
+.. data:: Present
+
+  The resource is associated with a present i.e. Command Queue
+
+.. data:: Recorded
+
+  The resource is recorded into i.e. Command Buffer, Command List
+
+.. data:: Reset
+
+  The resource is reset i.e. Fence, Event, Semaphore, Command Buffer, Command List.
+
+.. data:: Signal
+
+  The synchronisation resource is signalled/set i.e. Fence, Event, Semaphore.
+
+.. data:: Wait
+
+  The synchronisation resource is waited on i.e. Fence, Event, Semaphore.
+
+.. data:: Close
+
+  The resource is closed/finished/ended i.e. Command List, Query.
+
+.. data:: Submit
+
+  The resource is submitted i.e. Command Buffer, Command List.
+
+.. data:: Begin
+
+  The resource starts recording i.e. Query, Command Buffer, Command List.
+
+.. data:: End
+
+  The resource stops recording i.e. Query, Command Buffer, Command List.
+
 )");
 enum class ResourceUsage : uint32_t
 {
@@ -3075,11 +3228,21 @@ enum class ResourceUsage : uint32_t
 
   All_RWResource,
 
+  VS_Shader,
+  HS_Shader,
+  DS_Shader,
+  GS_Shader,
+  PS_Shader,
+  CS_Shader,
+  TS_Shader,
+  MS_Shader,
+
   InputTarget,
   ColorTarget,
   DepthStencilTarget,
 
   Indirect,
+  TransformFeedback,
 
   Clear,
   Discard,
@@ -3095,6 +3258,42 @@ enum class ResourceUsage : uint32_t
   Barrier,
 
   CPUWrite,
+
+  Pipeline,
+  PipelineLayout,
+  DescriptorStore,
+  DescriptorSetLayout,
+  RenderPass,
+  Framebuffer,
+  Sampler,
+  ImageView,
+  BufferView,
+  CounterBuffer,
+  PredicationSrc,
+  InputAssemblerLayout,
+  VertexArrayObject,
+
+  UnBind,
+  Bind,
+
+  GetStatus,
+  ReadCounter,
+  DescriptorStoreWrite,
+  SparseBindingUpdate,
+  Marker,
+  Recorded,
+
+  Reset,
+  Signal,
+  Wait,
+  Close,
+
+  Submit,
+  Present,
+
+  Begin,
+  End,
+
 };
 
 DECLARE_REFLECTION_ENUM(ResourceUsage);
@@ -3150,6 +3349,23 @@ stage.
 constexpr inline ResourceUsage RWResUsage(ShaderStage stage)
 {
   return RWResUsage(uint32_t(stage));
+}
+
+template <typename integer>
+constexpr inline ResourceUsage SHUsage(integer stage)
+{
+  return ResourceUsage(uint32_t(ResourceUsage::VS_Shader) + stage);
+}
+
+DOCUMENT(R"(Calculate the ``ResourceUsage`` Shader value for a given shader stage.
+
+:param ShaderStage stage: The shader stage.
+:return: The usage Shader value at a given shader stage.
+:rtype: ResourceUsage
+)");
+constexpr inline ResourceUsage SHUsage(ShaderStage stage)
+{
+  return SHUsage(uint32_t(stage));
 }
 
 DOCUMENT(R"(What kind of visualisation to use when rendering a mesh.

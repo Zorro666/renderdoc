@@ -316,12 +316,26 @@ private:
 
   rdcarray<ActionDescription *> m_ActionStack;
 
+  void AddResourceBind(GLResource prev, GLResource cur, uint32_t eid)
+  {
+    ResourceId prevId = GetResourceManager()->GetResID(prev);
+    ResourceId curId = GetResourceManager()->GetResID(cur);
+    if(prevId != ResourceId())
+      AddResourceUsage(prevId, eid, ResourceUsage::UnBind);
+    if(curId != ResourceId())
+      AddResourceUsage(curId, eid, ResourceUsage::Bind);
+  }
+  void AddEventResourceBind(GLResource prev, GLResource cur)
+  {
+    AddResourceBind(prev, cur, m_CurEventID);
+  }
   void AddEventResourceUsage(ResourceId id, ResourceUsage usage)
   {
     AddResourceUsage(id, m_CurEventID, usage);
   }
   void AddResourceUsage(ResourceId id, uint32_t eid, ResourceUsage usage)
   {
+    RDCASSERT(eid > 0);
     RDCASSERTNOTEQUAL(id, ResourceId());
     m_ResourceUses[id].push_back(EventUsage(eid, usage));
   }
@@ -350,6 +364,9 @@ private:
 
   // This tracks whatever is the FBO for the last bound context
   GLuint m_CurrentDefaultFBO;
+
+  // Only used by ResourceUsage during loading to track current context
+  ResourceId m_LoadingCurrentContextID;
 
   GLuint m_IndirectBuffer = 0;
   GLsizeiptr m_IndirectBufferSize = 0;
