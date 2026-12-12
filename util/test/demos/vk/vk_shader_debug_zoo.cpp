@@ -1149,10 +1149,11 @@ void main()
     }
     case 112:
     {
-      float x = texture(sampler2DShadow(depthImage, shadowSampler), vec3(inpos, 0.1f));
-      float y = texture(sampler2DShadow(depthImage, shadowSampler), vec3(inpos, 0.3f));
-      float z = texture(sampler2DShadow(depthImage, shadowSampler), vec3(inpos, 0.7f));
-      float w = texture(sampler2DShadow(depthImage, shadowSampler), vec3(inpos, 0.9f));
+      vec2 uv = (inpos - 10.0)/10.0;
+      float x = texture(sampler2DShadow(depthImage, shadowSampler), vec3(uv, 0.1f));
+      float y = texture(sampler2DShadow(depthImage, shadowSampler), vec3(uv, 0.3f));
+      float z = texture(sampler2DShadow(depthImage, shadowSampler), vec3(uv, 0.7f));
+      float w = texture(sampler2DShadow(depthImage, shadowSampler), vec3(uv, 0.9f));
       Color = vec4(x, y, z, w);
       break;
     }
@@ -5260,6 +5261,25 @@ OpMemberDecorate %cbuffer_struct 17 Offset 216    ; double doublePackSource
 
     uploadBuf.upload(rgba8.data.data(), rgba8.data.size() * sizeof(uint32_t));
 
+    int seed = 123456789;
+    std::vector<float> shadowData;
+    for(size_t y = 0; y < 16; y++)
+    {
+      for(size_t x = 0; x < 16; x++)
+      {
+        seed = (1103515245 * seed + 12345) % 2147483648;
+        float val = (float)seed / (float)2147483648;
+        shadowData.push_back(val);
+      }
+    }
+
+    AllocatedBuffer shadowDataBuf(
+        this,
+        vkh::BufferCreateInfo(shadowData.size() * sizeof(float), VK_BUFFER_USAGE_TRANSFER_SRC_BIT),
+        VmaAllocationCreateInfo({0, VMA_MEMORY_USAGE_CPU_TO_GPU}));
+
+    shadowDataBuf.upload(shadowData.data(), shadowData.size() * sizeof(float));
+
     std::vector<byte> typeData;
     typeData.resize(sizeof(Vec4f) * 16 * 16 * 32 * 3);
 
@@ -5349,6 +5369,10 @@ OpMemberDecorate %cbuffer_struct 17 Offset 216    ; double doublePackSource
                                       VK_IMAGE_LAYOUT_GENERAL, queryTest.image),
               vkh::ImageMemoryBarrier(0, VK_ACCESS_TRANSFER_WRITE_BIT, VK_IMAGE_LAYOUT_UNDEFINED,
                                       VK_IMAGE_LAYOUT_GENERAL, queryTestMS.image),
+              vkh::ImageMemoryBarrier(0, VK_ACCESS_TRANSFER_WRITE_BIT, VK_IMAGE_LAYOUT_UNDEFINED,
+                                      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, shadowimg.image,
+                                      {VK_IMAGE_ASPECT_DEPTH_BIT, 0, VK_REMAINING_MIP_LEVELS, 0,
+                                       VK_REMAINING_ARRAY_LAYERS}),
           });
 
       VkBufferImageCopy copy = {};
@@ -5366,6 +5390,13 @@ OpMemberDecorate %cbuffer_struct 17 Offset 216    ; double doublePackSource
                                VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copy);
       }
 
+      copy.imageExtent = {16, 16, 1};
+      copy.imageSubresource.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
+      copy.imageSubresource.baseArrayLayer = 0;
+      copy.imageSubresource.layerCount = 1;
+      vkCmdCopyBufferToImage(cmd, shadowDataBuf.buffer, shadowimg.image,
+                             VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copy);
+
       vkh::cmdPipelineBarrier(
           cmd,
           {
@@ -5378,6 +5409,11 @@ OpMemberDecorate %cbuffer_struct 17 Offset 216    ; double doublePackSource
               vkh::ImageMemoryBarrier(VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_SHADER_READ_BIT,
                                       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                                       VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, randomcube.image),
+              vkh::ImageMemoryBarrier(VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_SHADER_READ_BIT,
+                                      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_GENERAL,
+                                      shadowimg.image,
+                                      {VK_IMAGE_ASPECT_DEPTH_BIT, 0, VK_REMAINING_MIP_LEVELS, 0,
+                                       VK_REMAINING_ARRAY_LAYERS}),
           });
 
       vkEndCommandBuffer(cmd);
@@ -6034,10 +6070,6 @@ OpMemberDecorate %cbuffer_struct 17 Offset 216    ; double doublePackSource
                                       VK_IMAGE_LAYOUT_GENERAL, storezoo_u2D.image),
               vkh::ImageMemoryBarrier(VK_ACCESS_SHADER_WRITE_BIT | VK_ACCESS_SHADER_READ_BIT,
                                       VK_ACCESS_TRANSFER_WRITE_BIT, VK_IMAGE_LAYOUT_UNDEFINED,
-                                      VK_IMAGE_LAYOUT_GENERAL, shadowimg.image,
-                                      vkh::ImageSubresourceRange(VK_IMAGE_ASPECT_DEPTH_BIT)),
-              vkh::ImageMemoryBarrier(VK_ACCESS_SHADER_WRITE_BIT | VK_ACCESS_SHADER_READ_BIT,
-                                      VK_ACCESS_TRANSFER_WRITE_BIT, VK_IMAGE_LAYOUT_UNDEFINED,
                                       VK_IMAGE_LAYOUT_GENERAL, bad_shadowimg.image,
                                       vkh::ImageSubresourceRange(VK_IMAGE_ASPECT_DEPTH_BIT)),
           },
@@ -6056,9 +6088,6 @@ OpMemberDecorate %cbuffer_struct 17 Offset 216    ; double doublePackSource
                                        store_texbuffer_1010102unorm.buffer),
           });
 
-      vkCmdClearDepthStencilImage(cmd, shadowimg.image, VK_IMAGE_LAYOUT_GENERAL,
-                                  vkh::ClearDepthStencilValue({0.5f, 0}), 1,
-                                  vkh::ImageSubresourceRange(VK_IMAGE_ASPECT_DEPTH_BIT));
       vkCmdClearDepthStencilImage(cmd, bad_shadowimg.image, VK_IMAGE_LAYOUT_GENERAL,
                                   vkh::ClearDepthStencilValue({0.9f, 128}), 1,
                                   vkh::ImageSubresourceRange(VK_IMAGE_ASPECT_DEPTH_BIT));
