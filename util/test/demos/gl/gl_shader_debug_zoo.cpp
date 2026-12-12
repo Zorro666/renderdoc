@@ -188,13 +188,15 @@ layout(location = 1) in vec4 inColor;
 layout(location = 2) in vec2 inUV;
 
 layout(location = 1) out vec4 v2fColor;
-layout(location = 2) out vec2 v2fUV;
+layout(location = 2) out vec4 v2fUV;
 
 void main()
 {
 	gl_Position = vec4(inPosition.xyz, 1);
 	v2fColor = inColor;
-	v2fUV = inUV;
+	v2fUV.xy = inUV;
+	v2fUV.z = inUV.x * 1000.0;
+	v2fUV.w = inUV.y * -2000.0;
 }
 
 )EOSHADER";
@@ -254,7 +256,7 @@ layout(binding = 3) uniform sampler2D resArray_test[5];
 layout(rgba16f, binding  = 0) uniform image2D imageTest;
 
 layout(location = 1) in vec4 v2fColor;
-layout(location = 2) in vec2 v2fUV;
+layout(location = 2) in vec4 v2fUV;
 
 layout(location = 0) out vec4 outColor;
 
@@ -270,12 +272,12 @@ void main()
   col += float(struct_test.b) * struct_test.a;
   col += ubo.data;
   col += ssbo.data;
-  col += dFdx(v2fUV).xyxy;
-  col += texture(tex2d_test, v2fUV);
-  col += texelFetch(texBuf_test, int(v2fUV.x*10));
-  col += texture(bias_test, v2fUV, -0.8f);
-  col += texture(resArray_test[1], v2fUV);
-  col += texture(resArray_test[3], v2fUV);
+  col += dFdx(v2fUV);
+  col += texture(tex2d_test, v2fUV.xy);
+  col += texelFetch(texBuf_test, int(v2fUV.xy.x*10));
+  col += texture(bias_test, v2fUV.zw, -0.8f);
+  col += texture(resArray_test[1], v2fUV.xy);
+  col += texture(resArray_test[3], v2fUV.xy);
   col += vec4(textureSize(tex2d_test, 0).xyxy);
   col += vec4(imageSize(imageTest).xyxy);
   col += ubos[1].data1;
