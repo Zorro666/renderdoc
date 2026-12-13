@@ -1259,7 +1259,9 @@ public:
         }
 
         if(opcode == rdcspv::Op::ImageSampleImplicitLod ||
-           opcode == rdcspv::Op::ImageSampleProjImplicitLod || opcode == rdcspv::Op::ImageQueryLod)
+           opcode == rdcspv::Op::ImageSampleProjImplicitLod ||
+           opcode == rdcspv::Op::ImageSampleProjDrefImplicitLod ||
+           opcode == rdcspv::Op::ImageQueryLod)
         {
           // use grad to sub in for the implicit lod
           constParams.useGradOrGatherOffsets = VK_TRUE;
@@ -1270,6 +1272,15 @@ public:
           {
             uniformParams.ddx[i] = floatComp(ddxCalc, i);
             uniformParams.ddy[i] = floatComp(ddyCalc, i);
+          }
+          if(proj)
+          {
+            for(int i = 0; i < gradCoords; i++)
+            {
+              float q = floatComp(uv, coords);
+              uniformParams.ddx[i] /= q;
+              uniformParams.ddy[i] /= q;
+            }
           }
         }
         if((opcode == rdcspv::Op::ImageSampleProjDrefExplicitLod) ||
