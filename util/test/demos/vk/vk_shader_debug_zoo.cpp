@@ -68,6 +68,7 @@ struct v2f
   vec2 zeroVal;
   vec2 inpos;
   vec2 inposIncreased;
+  vec2 largeGradient;
   float tinyVal;
   float oneVal;
   float negoneVal;
@@ -107,6 +108,8 @@ void main()
   linearData.tinyVal = one * 1.0e-30;
   linearData.inpos = data[gl_VertexIndex];
   linearData.inposIncreased = data[gl_VertexIndex] * 2.75f;
+  linearData.largeGradient.x = linearData.inpos.x * 1000.0;
+  linearData.largeGradient.y = linearData.inpos.y * -2000.0;
   flatData.test = test;
   flatData.intval = test + 7;
 }
@@ -392,6 +395,7 @@ void main()
 
   vec2 inpos = linearData.inpos;
   vec2 inposIncreased = linearData.inposIncreased;
+  vec2 largeGradient = linearData.largeGradient;
 
   ivec2 localCoord = ivec2(gl_FragCoord) % ivec2(4, 4);
   int flatLocalCoord = localCoord.x + localCoord.y * 4;
@@ -1149,7 +1153,7 @@ void main()
     }
     case 112:
     {
-      vec2 uv = (inpos - 10.0)/10.0;
+      vec2 uv = largeGradient;
       float x = texture(sampler2DShadow(depthImage, shadowSampler), vec3(uv, 0.1f));
       float y = texture(sampler2DShadow(depthImage, shadowSampler), vec3(uv, 0.3f));
       float z = texture(sampler2DShadow(depthImage, shadowSampler), vec3(uv, 0.7f));
@@ -1691,10 +1695,11 @@ void main()
     }
     case 186:
     {
-      float x = textureProj(sampler2DShadow(depthImage, shadowSampler), vec4(inpos, 0.1f, 0.5f));
-      float y = textureProj(sampler2DShadow(depthImage, shadowSampler), vec4(inpos, 0.3f, 0.5f));
-      float z = textureProj(sampler2DShadow(depthImage, shadowSampler), vec4(inpos, 0.7f, 0.5f));
-      float w = textureProj(sampler2DShadow(depthImage, shadowSampler), vec4(inpos, 0.9f, 0.5f));
+      vec2 uv = largeGradient;
+      float x = textureProj(sampler2DShadow(depthImage, shadowSampler), vec4(uv, 0.1f, 0.5f));
+      float y = textureProj(sampler2DShadow(depthImage, shadowSampler), vec4(uv, 0.3f, 0.5f));
+      float z = textureProj(sampler2DShadow(depthImage, shadowSampler), vec4(uv, 0.7f, 0.5f));
+      float w = textureProj(sampler2DShadow(depthImage, shadowSampler), vec4(uv, 0.9f, 0.5f));
       Color = vec4(x, y, z, w);
       break;
     }
