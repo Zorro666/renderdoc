@@ -1550,8 +1550,16 @@ bool WrappedOpenGL::Serialise_glBindFramebuffer(SerialiserType &ser, GLenum targ
     if(IsAddingEvents())
     {
       GLuint prev = 0;
-      GL.glGetIntegerv(eGL_FRAMEBUFFER, (GLint *)&prev);
-      AddEventResourceBind(FramebufferRes(GetCtx(), prev), framebuffer);
+      if(target == eGL_DRAW_FRAMEBUFFER || target == eGL_FRAMEBUFFER)
+      {
+        GL.glGetIntegerv(eGL_DRAW_FRAMEBUFFER_BINDING, (GLint *)&prev);
+        AddEventResourceBind(FramebufferRes(GetCtx(), prev), framebuffer);
+      }
+      if(target == eGL_READ_FRAMEBUFFER || target == eGL_FRAMEBUFFER)
+      {
+        GL.glGetIntegerv(eGL_READ_FRAMEBUFFER_BINDING, (GLint *)&prev);
+        AddEventResourceBind(FramebufferRes(GetCtx(), prev), framebuffer);
+      }
     }
     GL.glBindFramebuffer(target, framebuffer.name);
   }

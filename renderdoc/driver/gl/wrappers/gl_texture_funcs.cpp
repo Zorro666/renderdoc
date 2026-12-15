@@ -620,13 +620,9 @@ bool WrappedOpenGL::Serialise_glBindImageTexture(SerialiserType &ser, GLuint uni
   {
     if(IsAddingEvents())
     {
-      GLuint prevUnit = 0;
-      GL.glGetIntegerv(eGL_ACTIVE_TEXTURE, (GLint *)&prevUnit);
       GLuint prev = 0;
-      glActiveTexture((RDCGLenum)(unit));
-      GL.glGetIntegerv(m_Textures[GetResourceManager()->GetResID(texture)].curType, (GLint *)&prev);
+      GL.glGetIntegeri_v(eGL_IMAGE_BINDING_NAME, unit, (GLint *)&prev);
       AddEventResourceBind(TextureRes(GetCtx(), prev), texture);
-      GL.glActiveTexture((RDCGLenum)prevUnit);
     }
     GL.glBindImageTexture(unit, texture.name, level, layered, layer, access, format);
 
@@ -697,17 +693,12 @@ bool WrappedOpenGL::Serialise_glBindImageTextures(SerialiserType &ser, GLuint fi
 
     if(IsAddingEvents())
     {
-      GLuint prevUnit = 0;
-      GL.glGetIntegerv(eGL_ACTIVE_TEXTURE, (GLint *)&prevUnit);
       for(GLsizei i = 0; i < count; i++)
       {
         GLuint prev = 0;
-        glActiveTexture((RDCGLenum)(eGL_TEXTURE0 + first + i));
-        GL.glGetIntegerv(m_Textures[GetResourceManager()->GetResID(textures[i])].curType,
-                         (GLint *)&prev);
+        GL.glGetIntegeri_v(eGL_IMAGE_BINDING_NAME, first + i, (GLint *)&prev);
         AddEventResourceBind(TextureRes(GetCtx(), prev), textures[i]);
       }
-      GL.glActiveTexture((RDCGLenum)prevUnit);
     }
     GL.glBindImageTextures(first, count, texs.data());
 

@@ -3390,9 +3390,9 @@ bool WrappedOpenGL::Serialise_glBindTransformFeedback(SerialiserType &ser, GLenu
   {
     if(IsAddingEvents())
     {
-      GLuint prevbuf = 0;
-      GL.glGetIntegerv(BufferBinding(target), (GLint *)&prevbuf);
-      AddEventResourceBind(BufferRes(GetCtx(), prevbuf), xfb);
+      GLuint prev = 0;
+      GL.glGetIntegerv(eGL_TRANSFORM_FEEDBACK_BINDING, (GLint *)&prev);
+      AddEventResourceBind(FeedbackRes(GetCtx(), prev), xfb);
     }
     GL.glBindTransformFeedback(target, xfb.name);
   }
@@ -4844,8 +4844,7 @@ bool WrappedOpenGL::Serialise_glVertexArrayBindVertexBufferEXT(SerialiserType &s
 
       GL.glBindVertexArray(vaobj.name);
 
-      GLuint prev = 0;
-      GL.glGetIntegeri_v(eGL_ARRAY_BUFFER_BINDING, bindingindex, (GLint *)&prev);
+      GLuint prev = GetBoundVertexBuffer(bindingindex);
       AddEventResourceBind(BufferRes(GetCtx(), prev), buffer);
 
       GL.glBindVertexArray(prevVAO);
@@ -4994,8 +4993,7 @@ bool WrappedOpenGL::Serialise_glVertexArrayVertexBuffers(SerialiserType &ser, GL
 
       for(GLsizei i = 0; i < count; i++)
       {
-        GLuint prev = 0;
-        GL.glGetIntegeri_v(eGL_ARRAY_BUFFER_BINDING, first + i, (GLint *)&prev);
+        GLuint prev = GetBoundVertexBuffer(first + i);
         AddEventResourceBind(BufferRes(GetCtx(), prev), !buffers.empty() ? buffers[i] : GLResource());
       }
 
