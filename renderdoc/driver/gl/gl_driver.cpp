@@ -2761,7 +2761,7 @@ RenderDoc::FramePixels *WrappedOpenGL::SaveBackbufferImage()
 
   if(GL.glGetIntegerv && GL.glReadBuffer && GL.glBindFramebuffer && GL.glBindBuffer && GL.glReadPixels)
   {
-    RDCGLenum prevReadBuf = eGL_BACK;
+    GLenum prevReadBuf = eGL_BACK;
     GLint prevBuf = 0;
     GLint packBufBind = 0;
     GLint prevPackRowLen = 0;

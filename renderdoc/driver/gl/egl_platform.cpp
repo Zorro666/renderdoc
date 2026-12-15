@@ -138,7 +138,7 @@ class EGLPlatform : public GLPlatform
 
     if(!width_ok || !height_ok)
     {
-      RDCGLenum error_code = (RDCGLenum)EGL.GetError();
+      GLenum error_code = (GLenum)EGL.GetError();
       RDCWARN("Unable to query the surface size. Error: (0x%x) %s", error_code,
               ToStr(error_code).c_str());
     }

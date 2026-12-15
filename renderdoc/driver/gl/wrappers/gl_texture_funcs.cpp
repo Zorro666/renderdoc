@@ -366,17 +366,17 @@ bool WrappedOpenGL::Serialise_glBindTextures(SerialiserType &ser, GLuint first, 
 
     if(IsAddingEvents())
     {
-      GLuint prevUnit = 0;
+      GLenum prevUnit = eGL_NONE;
       GL.glGetIntegerv(eGL_ACTIVE_TEXTURE, (GLint *)&prevUnit);
       for(GLsizei i = 0; i < count; i++)
       {
         GLuint prev = 0;
-        glActiveTexture((RDCGLenum)(eGL_TEXTURE0 + first + i));
+        GL.glActiveTexture(GLenum(eGL_TEXTURE0 + first + i));
         GL.glGetIntegerv(m_Textures[GetResourceManager()->GetResID(textures[i])].curType,
                          (GLint *)&prev);
         AddEventResourceBind(TextureRes(GetCtx(), prev), textures[i]);
       }
-      GL.glActiveTexture((RDCGLenum)prevUnit);
+      GL.glActiveTexture(prevUnit);
     }
     GL.glBindTextures(first, count, texs.data());
 
@@ -449,13 +449,13 @@ bool WrappedOpenGL::Serialise_glBindMultiTextureEXT(SerialiserType &ser, GLenum 
   {
     if(IsAddingEvents())
     {
-      GLuint prevUnit = 0;
+      GLenum prevUnit = eGL_NONE;
       GL.glGetIntegerv(eGL_ACTIVE_TEXTURE, (GLint *)&prevUnit);
       GLuint prev = 0;
-      glActiveTexture((RDCGLenum)(texunit));
+      GL.glActiveTexture(texunit);
       GL.glGetIntegerv(TextureBinding(target), (GLint *)&prev);
       AddEventResourceBind(TextureRes(GetCtx(), prev), texture);
-      GL.glActiveTexture((RDCGLenum)prevUnit);
+      GL.glActiveTexture(prevUnit);
     }
     GL.glBindMultiTextureEXT(texunit, target, texture.name);
 
@@ -549,13 +549,13 @@ bool WrappedOpenGL::Serialise_glBindTextureUnit(SerialiserType &ser, GLuint texu
   {
     if(IsAddingEvents())
     {
-      GLuint prevUnit = 0;
+      GLenum prevUnit = eGL_NONE;
       GL.glGetIntegerv(eGL_ACTIVE_TEXTURE, (GLint *)&prevUnit);
       GLuint prev = 0;
-      glActiveTexture((RDCGLenum)(texunit));
+      GL.glActiveTexture(GLenum(eGL_TEXTURE0 + texunit));
       GL.glGetIntegerv(m_Textures[GetResourceManager()->GetResID(texture)].curType, (GLint *)&prev);
       AddEventResourceBind(TextureRes(GetCtx(), prev), texture);
-      GL.glActiveTexture((RDCGLenum)prevUnit);
+      GL.glActiveTexture(prevUnit);
     }
     GL.glBindTextureUnit(texunit, texture.name);
   }

@@ -152,12 +152,12 @@ bool WrappedOpenGL::Serialise_glBindSampler(SerialiserType &ser, GLuint unit, GL
   {
     if(IsAddingEvents())
     {
-      GLuint prevUnit = 0;
+      GLenum prevUnit = eGL_NONE;
       GL.glGetIntegerv(eGL_ACTIVE_TEXTURE, (GLint *)&prevUnit);
       GLuint prevSamp = 0;
-      GL.glActiveTexture((RDCGLenum)(eGL_TEXTURE0 + (int)unit));
+      GL.glActiveTexture(GLenum(eGL_TEXTURE0 + (int)unit));
       GL.glGetIntegerv(eGL_SAMPLER_BINDING, (GLint *)&prevSamp);
-      GL.glActiveTexture((RDCGLenum)prevUnit);
+      GL.glActiveTexture(prevUnit);
       AddEventResourceBind(SamplerRes(GetCtx(), prevSamp), sampler);
     }
     GL.glBindSampler(unit, sampler.name);
@@ -210,16 +210,16 @@ bool WrappedOpenGL::Serialise_glBindSamplers(SerialiserType &ser, GLuint first, 
 
     if(IsAddingEvents())
     {
-      GLuint prevUnit = 0;
+      GLenum prevUnit = eGL_NONE;
       GL.glGetIntegerv(eGL_ACTIVE_TEXTURE, (GLint *)&prevUnit);
       for(int32_t i = 0; i < count; i++)
       {
         GLuint prevSamp = 0;
-        GL.glActiveTexture((RDCGLenum)(eGL_TEXTURE0 + (int)(first + i)));
+        GL.glActiveTexture(GLenum(eGL_TEXTURE0 + (int)(first + i)));
         GL.glGetIntegerv(eGL_SAMPLER_BINDING, (GLint *)&prevSamp);
         AddEventResourceBind(SamplerRes(GetCtx(), prevSamp), samplers[i]);
       }
-      GL.glActiveTexture((RDCGLenum)prevUnit);
+      GL.glActiveTexture(prevUnit);
     }
     GL.glBindSamplers(first, count, samps.data());
   }

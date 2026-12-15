@@ -298,7 +298,7 @@ bool GLReplay::RenderTextureInternal(TextureDisplay cfg, TexDisplayFlags flags)
     }
   }
 
-  RDCGLenum dsTexMode = eGL_NONE;
+  GLenum dsTexMode = eGL_NONE;
   if(IsDepthStencilFormat(displayFormat))
   {
     // stencil-only, make sure we display it as such
@@ -443,11 +443,11 @@ bool GLReplay::RenderTextureInternal(TextureDisplay cfg, TexDisplayFlags flags)
   // bind a dummy texbuffer - some drivers (macOS) have trouble when a buffer isn't bound.
   if(resType != RESTYPE_TEXBUFFER && DebugData.dummyTexBuffer)
   {
-    drv.glActiveTexture((RDCGLenum)(eGL_TEXTURE0 + RESTYPE_TEXBUFFER));
+    drv.glActiveTexture(GLenum(eGL_TEXTURE0 + RESTYPE_TEXBUFFER));
     drv.glBindTexture(eGL_TEXTURE_BUFFER, DebugData.dummyTexBuffer);
   }
 
-  drv.glActiveTexture((RDCGLenum)(eGL_TEXTURE0 + resType));
+  drv.glActiveTexture(GLenum(eGL_TEXTURE0 + resType));
   drv.glBindTexture(target, texname);
 
   GLint origDSTexMode = eGL_DEPTH_COMPONENT;

@@ -2054,7 +2054,7 @@ bool GLReplay::GetMinMax(ResourceId texid, const Subresource &sub, CompType type
 
   GLMarkerRegion region("GetMinMax");
 
-  RDCGLenum dsTexMode = eGL_NONE;
+  GLenum dsTexMode = eGL_NONE;
   if(IsDepthStencilFormat(texDetails.internalFormat))
   {
     if(stencil)
@@ -2114,7 +2114,7 @@ bool GLReplay::GetMinMax(ResourceId texid, const Subresource &sub, CompType type
 
   GL.glUnmapBuffer(eGL_UNIFORM_BUFFER);
 
-  GL.glActiveTexture((RDCGLenum)(eGL_TEXTURE0 + texSlot));
+  GL.glActiveTexture(GLenum(eGL_TEXTURE0 + texSlot));
   GL.glBindTexture(target, texname);
 
   TextureSamplerMode mode = TextureSamplerMode::Point;
@@ -2284,7 +2284,7 @@ bool GLReplay::GetHistogram(ResourceId texid, const Subresource &sub, CompType t
 
   GLMarkerRegion region("GetHistogram");
 
-  RDCGLenum dsTexMode = eGL_NONE;
+  GLenum dsTexMode = eGL_NONE;
   if(IsDepthStencilFormat(texDetails.internalFormat))
   {
     // stencil-only, make sure we display it as such
@@ -2402,7 +2402,7 @@ bool GLReplay::GetHistogram(ResourceId texid, const Subresource &sub, CompType t
 
   GL.glUnmapBuffer(eGL_UNIFORM_BUFFER);
 
-  GL.glActiveTexture((RDCGLenum)(eGL_TEXTURE0 + texSlot));
+  GL.glActiveTexture(GLenum(eGL_TEXTURE0 + texSlot));
   GL.glBindTexture(target, texname);
 
   TextureSamplerMode mode = TextureSamplerMode::Point;
