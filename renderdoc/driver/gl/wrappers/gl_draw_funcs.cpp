@@ -687,6 +687,8 @@ bool WrappedOpenGL::Serialise_glDrawTransformFeedback(SerialiserType &ser, GLenu
       m_LastTopology = MakePrimitiveTopology(mode);
 
       AddAction(action);
+
+      AddEventResourceUsage(GetResourceManager()->GetResID(xfb), ResourceUsage::TransformFeedback);
     }
   }
 
@@ -759,6 +761,8 @@ bool WrappedOpenGL::Serialise_glDrawTransformFeedbackInstanced(SerialiserType &s
       m_LastTopology = MakePrimitiveTopology(mode);
 
       AddAction(action);
+
+      AddEventResourceUsage(GetResourceManager()->GetResID(xfb), ResourceUsage::TransformFeedback);
     }
   }
 
@@ -830,6 +834,8 @@ bool WrappedOpenGL::Serialise_glDrawTransformFeedbackStream(SerialiserType &ser,
       m_LastTopology = MakePrimitiveTopology(mode);
 
       AddAction(action);
+
+      AddEventResourceUsage(GetResourceManager()->GetResID(xfb), ResourceUsage::TransformFeedback);
     }
   }
 
@@ -905,6 +911,8 @@ bool WrappedOpenGL::Serialise_glDrawTransformFeedbackStreamInstanced(SerialiserT
       m_LastTopology = MakePrimitiveTopology(mode);
 
       AddAction(action);
+
+      AddEventResourceUsage(GetResourceManager()->GetResID(xfb), ResourceUsage::TransformFeedback);
     }
   }
 
@@ -4213,6 +4221,8 @@ bool WrappedOpenGL::Serialise_glClearNamedBufferDataEXT(SerialiserType &ser, GLu
   if(IsReplayingAndReading())
   {
     GL.glClearNamedBufferDataEXT(buffer.name, internalformat, format, type, (const void *)&data[0]);
+    if(IsAddingEvents())
+      AddEventResourceUsage(GetResourceManager()->GetResID(buffer), ResourceUsage::Clear);
   }
 
   return true;
@@ -4368,6 +4378,8 @@ bool WrappedOpenGL::Serialise_glClearNamedBufferSubDataEXT(SerialiserType &ser, 
   {
     GL.glClearNamedBufferSubDataEXT(buffer.name, internalformat, (GLintptr)offset, (GLsizeiptr)size,
                                     format, type, (const void *)&data[0]);
+    if(IsAddingEvents())
+      AddEventResourceUsage(GetResourceManager()->GetResID(buffer), ResourceUsage::Clear);
   }
 
   return true;

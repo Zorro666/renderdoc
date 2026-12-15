@@ -149,7 +149,19 @@ bool WrappedOpenGL::Serialise_glBindSampler(SerialiserType &ser, GLuint unit, GL
   SERIALISE_CHECK_READ_ERRORS();
 
   if(IsReplayingAndReading())
+  {
+    if(IsAddingEvents())
+    {
+      GLuint prevUnit = 0;
+      GL.glGetIntegerv(eGL_ACTIVE_TEXTURE, (GLint *)&prevUnit);
+      GLuint prevSamp = 0;
+      GL.glActiveTexture((RDCGLenum)(eGL_TEXTURE0 + (int)unit));
+      GL.glGetIntegerv(eGL_SAMPLER_BINDING, (GLint *)&prevSamp);
+      GL.glActiveTexture((RDCGLenum)prevUnit);
+      AddEventResourceBind(SamplerRes(GetCtx(), prevSamp), sampler);
+    }
     GL.glBindSampler(unit, sampler.name);
+  }
 
   return true;
 }
@@ -196,6 +208,19 @@ bool WrappedOpenGL::Serialise_glBindSamplers(SerialiserType &ser, GLuint first, 
     for(int32_t i = 0; i < count; i++)
       samps.push_back(samplers[i].name);
 
+    if(IsAddingEvents())
+    {
+      GLuint prevUnit = 0;
+      GL.glGetIntegerv(eGL_ACTIVE_TEXTURE, (GLint *)&prevUnit);
+      for(int32_t i = 0; i < count; i++)
+      {
+        GLuint prevSamp = 0;
+        GL.glActiveTexture((RDCGLenum)(eGL_TEXTURE0 + (int)(first + i)));
+        GL.glGetIntegerv(eGL_SAMPLER_BINDING, (GLint *)&prevSamp);
+        AddEventResourceBind(SamplerRes(GetCtx(), prevSamp), samplers[i]);
+      }
+      GL.glActiveTexture((RDCGLenum)prevUnit);
+    }
     GL.glBindSamplers(first, count, samps.data());
   }
 
