@@ -180,6 +180,9 @@ void main(int3 gid : SV_GroupID)
 
   int main()
   {
+    mutedMessages.push_back(D3D11_MESSAGE_ID_DEVICE_CSSETSHADERRESOURCES_HAZARD);
+    mutedMessages.push_back(D3D11_MESSAGE_ID_DEVICE_CSSETUNORDEREDACCESSVIEWS_HAZARD);
+
     feature_level = D3D_FEATURE_LEVEL_11_1;
 
     // initialise, create window, create device, etc
