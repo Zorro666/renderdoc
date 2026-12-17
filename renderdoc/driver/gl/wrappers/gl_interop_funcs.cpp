@@ -909,9 +909,6 @@ bool WrappedOpenGL::Serialise_glSemaphoreParameterui64vEXT(SerialiserType &ser,
 
     GL.glSemaphoreParameterui64vEXT(semaphore.name, pname, params);
 
-    if(IsAddingEvents())
-      AddEventResourceUsage(GetResourceManager()->GetResID(semaphore), ResourceUsage::ReadCounter);
-
     AddResourceInitChunk(semaphore);
   }
 
