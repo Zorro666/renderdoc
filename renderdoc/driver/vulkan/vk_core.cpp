@@ -6494,6 +6494,9 @@ void WrappedVulkan::AddUsage(VulkanEventNode &eventNode)
   {
     eventNode.deferredResourceUsage.push_back({});
 
+    for(const VulkanRenderState::DescriptorBuffer &descBuf : state.descBufs)
+      eventNode.AddResourceUsage(GetResIDFromAddr(descBuf.address), ResourceUsage::DescriptorStore);
+
     VulkanEventNode::DeferredResourceUsage &def = eventNode.deferredResourceUsage.back();
 
     def.descBufVersionIdx = m_BakedCmdBufferInfo[m_LastCmdBufferID].descBufVersionIdx;

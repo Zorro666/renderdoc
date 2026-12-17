@@ -2540,6 +2540,7 @@ void WrappedVulkan::ReplayDescriptorSetCopy(VkDevice device, const VkCopyDescrip
   {
     AddEventResourceUsage(srcSetId, ResourceUsage::CopySrc);
     AddEventResourceUsage(dstSetId, ResourceUsage::CopyDst);
+    AddEventResourceUsage(dstSetId, ResourceUsage::DescriptorStoreWrite);
   }
 }
 

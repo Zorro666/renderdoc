@@ -2206,6 +2206,7 @@ bool WrappedID3D12Device::Serialise_DynamicDescriptorCopies(
       {
         m_Queue->AddResourceUsage(GetResID(copy.src->GetHeap()), ResourceUsage::CopySrc);
         m_Queue->AddResourceUsage(GetResID(copy.dst->GetHeap()), ResourceUsage::CopyDst);
+        m_Queue->AddResourceUsage(GetResID(copy.dst->GetHeap()), ResourceUsage::DescriptorStoreWrite);
       }
     }
   }
