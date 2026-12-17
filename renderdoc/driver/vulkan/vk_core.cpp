@@ -6465,20 +6465,7 @@ void WrappedVulkan::AddUsage(VulkanEventNode &eventNode)
 
   ResourceId pipe = pipeState.pipeline;
   if(!shaderObject)
-  {
     eventNode.AddResourceUsage(pipe, ResourceUsage::Pipeline);
-
-    const VulkanCreationInfo::Pipeline &p = c.m_Pipeline[pipe];
-    if(compute)
-    {
-      eventNode.AddResourceUsage(p.compLayout, ResourceUsage::PipelineLayout);
-    }
-    else
-    {
-      eventNode.AddUniqueResourceUsage(p.vertLayout, ResourceUsage::PipelineLayout);
-      eventNode.AddUniqueResourceUsage(p.fragLayout, ResourceUsage::PipelineLayout);
-    }
-  }
 
   //////////////////////////////
   // Shaders
@@ -6633,8 +6620,6 @@ void WrappedVulkan::AddUsageForDescriptorBufferBind(VulkanEventNode &eventNode,
   ResourceId descSetLayoutId = pipeLayout.descSetLayouts[bindset];
   const DescSetLayout &layout = c.m_DescSetLayout[descSetLayoutId];
 
-  eventNode.AddUniqueResourceUsage(descSetLayoutId, ResourceUsage::DescriptorSetLayout);
-
   if(layout.bindings.empty())
   {
     msg.description =
@@ -6758,7 +6743,6 @@ void WrappedVulkan::AddUsageForDescriptorSetBind(VulkanEventNode &eventNode, uin
   const DescSetLayout &layout = c.m_DescSetLayout[descSetLayoutId];
 
   eventNode.AddUniqueResourceUsage(descSetId, ResourceUsage::DescriptorStore);
-  eventNode.AddUniqueResourceUsage(descSetLayoutId, ResourceUsage::DescriptorSetLayout);
 
   if(layout.bindings.empty())
   {
