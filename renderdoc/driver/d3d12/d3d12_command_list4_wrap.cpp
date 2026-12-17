@@ -1787,10 +1787,14 @@ bool WrappedID3D12GraphicsCommandList::Serialise_SetPipelineState1(SerialiserTyp
     if(stateUpdate)
     {
       D3D12RenderState &state = m_Cmd->m_BakedCmdListInfo[m_Cmd->m_LastCmdListID].state;
+      if(loading)
+      {
+        m_Cmd->AddEventResourceBind(state.stateobj, GetResID(pStateObject));
+        if(state.pipe != ResourceId())
+          m_Cmd->AddEventResourceUsage(state.pipe, ResourceUsage::Unbind);
+      }
       state.pipe = ResourceId();
       state.stateobj = GetResID(pStateObject);
-      if(loading)
-        m_Cmd->AddEventResourceBind(state.pipe, state.stateobj);
     }
   }
 

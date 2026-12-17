@@ -629,9 +629,14 @@ bool WrappedID3D12GraphicsCommandList::Serialise_ClearState(SerialiserType &ser,
       state.m_ResourceManager = m_pDevice->GetResourceManager();
 
       if(IsLoading(m_State))
+      {
         m_Cmd->AddEventResourceBind(state.pipe, GetResID(pPipelineState));
+        if(state.stateobj != ResourceId())
+          m_Cmd->AddEventResourceUsage(state.stateobj, ResourceUsage::Unbind);
+      }
 
       state.pipe = GetResID(pPipelineState);
+      state.stateobj = ResourceId();
 
       if(state.pipe != ResourceId())
       {
@@ -1306,15 +1311,14 @@ bool WrappedID3D12GraphicsCommandList::Serialise_SetPipelineState(SerialiserType
     if(stateUpdate)
     {
       D3D12RenderState &state = m_Cmd->m_BakedCmdListInfo[m_Cmd->m_LastCmdListID].state;
-      ResourceId oldPipe = state.pipe;
-      state.pipe = GetResID(pPipelineState);
-      state.stateobj = ResourceId();
       if(loading)
       {
-        m_Cmd->AddEventResourceBind(oldPipe, state.pipe);
+        m_Cmd->AddEventResourceBind(state.pipe, GetResID(pPipelineState));
         if(state.stateobj != ResourceId())
           m_Cmd->AddEventResourceUsage(state.stateobj, ResourceUsage::Unbind);
       }
+      state.pipe = GetResID(pPipelineState);
+      state.stateobj = ResourceId();
 
       if(pPipelineState)
       {
