@@ -3149,7 +3149,7 @@ Note that a resource may be used for more than one thing in one event, see :clas
 
 .. data:: Present
 
-  The resource is associated with a present i.e. Command Queue
+  The resource is being presented to a display
 
 .. data:: Recorded
 

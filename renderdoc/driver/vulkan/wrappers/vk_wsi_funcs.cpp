@@ -247,8 +247,6 @@ bool WrappedVulkan::Serialise_vkGetSwapchainImagesKHR(SerialiserType &ser, VkDev
     AddResource(SwapchainImage, ResourceType::SwapchainImage, "Swapchain Image");
     DerivedResource(device, SwapchainImage);
 
-    // do this one manually since there's no live version of the swapchain, and DerivedResource()
-    // assumes we're passing it a live ID (or live resource)
     GetResourceDesc(Swapchain).derivedResources.push_back(SwapchainImage);
     GetResourceDesc(SwapchainImage).parentResources.push_back(Swapchain);
 
@@ -983,14 +981,18 @@ bool WrappedVulkan::Serialise_vkQueuePresentKHR(SerialiserType &ser, VkQueue que
 
     AddAction(action);
     VulkanEventNode &eventNode = GetLastEventNode();
-    eventNode.AddResourceUsage(PresentedImage, ResourceUsage::CopyDst);
     for(uint32_t i = 0; i < PresentInfo.waitSemaphoreCount; i++)
     {
       VkSemaphore sema = PresentInfo.pWaitSemaphores[i];
       if(sema != VK_NULL_HANDLE)
         eventNode.AddResourceUsage(GetResID(sema), ResourceUsage::Wait);
     }
-    eventNode.AddResourceUsage(GetResID(queue), ResourceUsage::Present);
+    eventNode.AddResourceUsage(PresentedImage, ResourceUsage::Present);
+    if(!GetResourceDesc(PresentedImage).parentResources.empty())
+      eventNode.AddResourceUsage(GetResourceDesc(PresentedImage).parentResources[0],
+                                 ResourceUsage::Present);
+    else
+      RDCERR("Expected swapchain image to have parent swapchain");
   }
 
   return true;
