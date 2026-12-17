@@ -6817,7 +6817,7 @@ void WrappedVulkan::AddUsageForDescriptor(VulkanEventNode &eventNode, const Desc
   if(slot.type == DescriptorSlotType::Unwritten)
     return;
 
-  ResourceId id;
+  ResourceId id, id2;
 
   switch(slot.type)
   {
@@ -6826,7 +6826,7 @@ void WrappedVulkan::AddUsageForDescriptor(VulkanEventNode &eventNode, const Desc
     case DescriptorSlotType::StorageImage:
       if(slot.resource != ResourceId())
       {
-        eventNode.AddResourceUsage(slot.resource, ResourceUsage::ImageView);
+        id2 = slot.resource;
         id = c.m_ImageView[slot.resource].image;
       }
       if(slot.sampler != ResourceId())
@@ -6836,7 +6836,7 @@ void WrappedVulkan::AddUsageForDescriptor(VulkanEventNode &eventNode, const Desc
     case DescriptorSlotType::StorageTexelBuffer:
       if(c.m_BufferView.find(slot.resource) != c.m_BufferView.end())
       {
-        eventNode.AddResourceUsage(slot.resource, ResourceUsage::BufferView);
+        id2 = slot.resource;
         id = c.m_BufferView[slot.resource].buffer;
       }
       break;
@@ -6854,6 +6854,8 @@ void WrappedVulkan::AddUsageForDescriptor(VulkanEventNode &eventNode, const Desc
 
   if(id != ResourceId())
     eventNode.AddResourceUsage(id, usage);
+  if(id2 != ResourceId())
+    eventNode.AddResourceUsage(id2, usage);
 }
 
 void WrappedVulkan::AddFramebufferUsage(VulkanEventNode &eventNode,
@@ -6892,6 +6894,7 @@ void WrappedVulkan::AddFramebufferUsage(VulkanEventNode &eventNode,
         uint32_t att = sub.inputAttachments[i];
         if(att == VK_ATTACHMENT_UNUSED)
           continue;
+        eventNode.AddResourceUsage(fbattachments[att], ResourceUsage::InputTarget);
         eventNode.AddResourceUsage(c.m_ImageView[fbattachments[att]].image,
                                    ResourceUsage::InputTarget);
       }
@@ -6901,6 +6904,9 @@ void WrappedVulkan::AddFramebufferUsage(VulkanEventNode &eventNode,
         uint32_t att = sub.colorAttachments[i];
         if(att == VK_ATTACHMENT_UNUSED)
           continue;
+        eventNode.AddResourceUsage(fbattachments[att], sub.customResolve
+                                                           ? ResourceUsage::ResolveDst
+                                                           : ResourceUsage::ColorTarget);
         eventNode.AddResourceUsage(
             c.m_ImageView[fbattachments[att]].image,
             sub.customResolve ? ResourceUsage::ResolveDst : ResourceUsage::ColorTarget);
@@ -6909,6 +6915,7 @@ void WrappedVulkan::AddFramebufferUsage(VulkanEventNode &eventNode,
       if(sub.depthstencilAttachment >= 0)
       {
         int32_t att = sub.depthstencilAttachment;
+        eventNode.AddResourceUsage(fbattachments[att], ResourceUsage::DepthStencilTarget);
         eventNode.AddResourceUsage(c.m_ImageView[fbattachments[att]].image,
                                    ResourceUsage::DepthStencilTarget);
       }
@@ -6927,13 +6934,17 @@ void WrappedVulkan::AddFramebufferUsage(VulkanEventNode &eventNode,
                              (dyn.color[i].resolveMode & VK_RESOLVE_MODE_CUSTOM_BIT_EXT);
       if(!isCustomResolve)
       {
+        eventNode.AddResourceUsage(GetResID(dyn.color[i].imageView), ResourceUsage::ColorTarget);
         eventNode.AddResourceUsage(c.m_ImageView[GetResID(dyn.color[i].imageView)].image,
                                    ResourceUsage::ColorTarget);
       }
       else
       {
+        eventNode.AddResourceUsage(GetResID(dyn.color[i].imageView), ResourceUsage::InputTarget);
         eventNode.AddResourceUsage(c.m_ImageView[GetResID(dyn.color[i].imageView)].image,
                                    ResourceUsage::InputTarget);
+        eventNode.AddResourceUsage(GetResID(dyn.color[i].resolveImageView),
+                                   ResourceUsage::ResolveDst);
         eventNode.AddResourceUsage(c.m_ImageView[GetResID(dyn.color[i].resolveImageView)].image,
                                    ResourceUsage::ResolveDst);
       }
@@ -6947,11 +6958,14 @@ void WrappedVulkan::AddFramebufferUsage(VulkanEventNode &eventNode,
       {
         eventNode.AddResourceUsage(c.m_ImageView[GetResID(dyn.depth.imageView)].image,
                                    ResourceUsage::DepthStencilTarget);
+        eventNode.AddResourceUsage(GetResID(dyn.depth.imageView), ResourceUsage::DepthStencilTarget);
       }
       else
       {
+        eventNode.AddResourceUsage(GetResID(dyn.depth.imageView), ResourceUsage::InputTarget);
         eventNode.AddResourceUsage(c.m_ImageView[GetResID(dyn.depth.imageView)].image,
                                    ResourceUsage::InputTarget);
+        eventNode.AddResourceUsage(GetResID(dyn.depth.resolveImageView), ResourceUsage::ResolveDst);
         eventNode.AddResourceUsage(c.m_ImageView[GetResID(dyn.depth.resolveImageView)].image,
                                    ResourceUsage::ResolveDst);
       }
@@ -6962,24 +6976,22 @@ void WrappedVulkan::AddFramebufferUsage(VulkanEventNode &eventNode,
       bool isCustomResolve = renderState.dynamicRendering.beginCustomResolve &&
                              (dyn.stencil.resolveMode & VK_RESOLVE_MODE_CUSTOM_BIT_EXT);
       if(!isCustomResolve)
-
       {
         eventNode.AddResourceUsage(c.m_ImageView[GetResID(dyn.stencil.imageView)].image,
+                                   ResourceUsage::DepthStencilTarget);
+        eventNode.AddResourceUsage(GetResID(dyn.stencil.imageView),
                                    ResourceUsage::DepthStencilTarget);
       }
       else
       {
+        eventNode.AddResourceUsage(GetResID(dyn.stencil.imageView), ResourceUsage::InputTarget);
         eventNode.AddResourceUsage(c.m_ImageView[GetResID(dyn.stencil.imageView)].image,
                                    ResourceUsage::InputTarget);
+        eventNode.AddResourceUsage(GetResID(dyn.stencil.resolveImageView), ResourceUsage::ResolveDst);
         eventNode.AddResourceUsage(c.m_ImageView[GetResID(dyn.stencil.resolveImageView)].image,
                                    ResourceUsage::ResolveDst);
       }
     }
-  }
-  for(const ResourceId &att : fbattachments)
-  {
-    if(att != ResourceId())
-      eventNode.AddResourceUsage(att, ResourceUsage::ImageView);
   }
 }
 

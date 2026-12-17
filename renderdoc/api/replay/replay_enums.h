@@ -3097,14 +3097,6 @@ Note that a resource may be used for more than one thing in one event, see :clas
 
   A Sampler Object or GL Sampler binding.
 
-.. data:: ImageView
-
-  An ImageView Object in Vulkan.
-
-.. data:: BufferView
-
-  A BufferView Object in Vulkan.
-
 .. data:: CounterBuffer
 
   A Buffer used as a Counter Resource in D3D12.
@@ -3260,8 +3252,6 @@ enum class ResourceUsage : uint32_t
   RenderPass,
   Framebuffer,
   Sampler,
-  ImageView,
-  BufferView,
   CounterBuffer,
   Predication,
   InputAssemblerLayout,

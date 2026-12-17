@@ -1637,8 +1637,6 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::RenderPass: return lit("Render Pass");
       case ResourceUsage::Framebuffer: return lit("Framebuffer");
       case ResourceUsage::Sampler: return lit("Sampler");
-      case ResourceUsage::ImageView: return lit("ImageView");
-      case ResourceUsage::BufferView: return lit("BufferView");
       case ResourceUsage::CounterBuffer: return lit("Counter UAV");
       case ResourceUsage::Predication: return lit("Predication");
       case ResourceUsage::InputAssemblerLayout: return lit("Input Assembler Layout");
@@ -1741,8 +1739,6 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::RenderPass: return lit("Render Pass");
       case ResourceUsage::Framebuffer: return lit("Framebuffer");
       case ResourceUsage::Sampler: return lit("Sampler");
-      case ResourceUsage::ImageView: return lit("ImageView");
-      case ResourceUsage::BufferView: return lit("BufferView");
       case ResourceUsage::CounterBuffer: return lit("Counter Buffer");
       case ResourceUsage::Predication: return lit("Conditional Rendering");
       case ResourceUsage::InputAssemblerLayout: return lit("Input Assembler Layout");

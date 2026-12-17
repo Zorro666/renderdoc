@@ -918,8 +918,6 @@ rdcstr DoStringise(const ResourceUsage &el)
     STRINGISE_ENUM_CLASS_NAMED(RenderPass, "Render Pass");
     STRINGISE_ENUM_CLASS_NAMED(Framebuffer, "Framebuffer");
     STRINGISE_ENUM_CLASS_NAMED(Sampler, "Sampler");
-    STRINGISE_ENUM_CLASS_NAMED(ImageView, "Image View");
-    STRINGISE_ENUM_CLASS_NAMED(BufferView, "Buffer View");
     STRINGISE_ENUM_CLASS_NAMED(CounterBuffer, "Counter Buffer");
     STRINGISE_ENUM_CLASS_NAMED(Predication, "Predication");
     STRINGISE_ENUM_CLASS_NAMED(InputAssemblerLayout, "Input Assembler Layout");
