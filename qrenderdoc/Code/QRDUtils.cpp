@@ -1633,7 +1633,6 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::TS_Shader: return lit("AS - Shader");
       case ResourceUsage::MS_Shader: return lit("MS - Shader");
       case ResourceUsage::DescriptorStore: return lit("Descriptor Heap");
-      case ResourceUsage::DescriptorSetLayout: return lit("Descriptor Set Layout");
       case ResourceUsage::RenderPass: return lit("Render Pass");
       case ResourceUsage::Framebuffer: return lit("Framebuffer");
       case ResourceUsage::Sampler: return lit("Sampler");
@@ -1643,13 +1642,12 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::VertexArrayObject: return lit("Vertex Array Object");
       case ResourceUsage::Bind: return lit("Bind");
       case ResourceUsage::Unbind: return lit("Unbind");
-      case ResourceUsage::GetStatus: return lit("Get Status");
-      case ResourceUsage::ReadCounter: return lit("Read Counter");
       case ResourceUsage::DescriptorStoreWrite: return lit("Descriptor Heap Write");
       case ResourceUsage::SparseBindingUpdate: return lit("Update Tile Mappings");
       case ResourceUsage::Reset: return lit("Reset");
       case ResourceUsage::Signal: return lit("Signal");
       case ResourceUsage::Wait: return lit("Wait");
+      case ResourceUsage::CPUQueryStatus: return lit("CPU Check Status");
       case ResourceUsage::Submit: return lit("Submit");
       case ResourceUsage::Begin: return lit("Begin");
       case ResourceUsage::End: return lit("End");
@@ -1735,7 +1733,6 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::TS_Shader: return lit("TS - Shader");
       case ResourceUsage::MS_Shader: return lit("MS - Shader");
       case ResourceUsage::DescriptorStore: return lit("Descriptor Set");
-      case ResourceUsage::DescriptorSetLayout: return lit("Descriptor Set Layout");
       case ResourceUsage::RenderPass: return lit("Render Pass");
       case ResourceUsage::Framebuffer: return lit("Framebuffer");
       case ResourceUsage::Sampler: return lit("Sampler");
@@ -1745,13 +1742,12 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::VertexArrayObject: return lit("Vertex Array Object");
       case ResourceUsage::Bind: return lit("Bind");
       case ResourceUsage::Unbind: return lit("Unbind");
-      case ResourceUsage::GetStatus: return lit("Get Status");
-      case ResourceUsage::ReadCounter: return lit("Read Counter");
       case ResourceUsage::DescriptorStoreWrite: return lit("Descriptor Set Write");
       case ResourceUsage::SparseBindingUpdate: return lit("Sparse Binding Update");
       case ResourceUsage::Reset: return lit("Reset");
       case ResourceUsage::Signal: return lit("Signal");
       case ResourceUsage::Wait: return lit("Wait");
+      case ResourceUsage::CPUQueryStatus: return lit("CPU Check Status");
       case ResourceUsage::Submit: return lit("Submit");
       case ResourceUsage::Begin: return lit("Begin");
       case ResourceUsage::End: return lit("End");

@@ -555,7 +555,7 @@ bool WrappedOpenGL::Serialise_glQueryCounter(SerialiserType &ser, GLuint query_,
       GL.glQueryCounter(query.name, target);
 
     if(IsAddingEvents())
-      AddEventResourceUsage(GetResourceManager()->GetResID(query), ResourceUsage::ReadCounter);
+      AddEventResourceUsage(GetResourceManager()->GetResID(query), ResourceUsage::CPUQueryStatus);
   }
 
   return true;

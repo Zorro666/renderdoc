@@ -191,7 +191,7 @@ bool WrappedVulkan::Serialise_vkGetFenceStatus(SerialiserType &ser, VkDevice dev
     ObjDisp(device)->DeviceWaitIdle(Unwrap(device));
 
     if(IsLoading(m_State))
-      AddEventResourceUsage(GetResID(fence), ResourceUsage::GetStatus);
+      AddEventResourceUsage(GetResID(fence), ResourceUsage::CPUQueryStatus);
   }
 
   return true;
@@ -504,7 +504,7 @@ bool WrappedVulkan::Serialise_vkGetEventStatus(SerialiserType &ser, VkDevice dev
     ObjDisp(device)->DeviceWaitIdle(Unwrap(device));
 
     if(IsLoading(m_State))
-      AddEventResourceUsage(GetResID(event), ResourceUsage::Wait);
+      AddEventResourceUsage(GetResID(event), ResourceUsage::CPUQueryStatus);
   }
 
   return true;
@@ -999,7 +999,7 @@ bool WrappedVulkan::Serialise_vkGetSemaphoreCounterValue(SerialiserType &ser, Vk
     ObjDisp(device)->DeviceWaitIdle(Unwrap(device));
 
     if(IsLoading(m_State))
-      AddEventResourceUsage(GetResID(semaphore), ResourceUsage::ReadCounter);
+      AddEventResourceUsage(GetResID(semaphore), ResourceUsage::CPUQueryStatus);
   }
 
   return true;

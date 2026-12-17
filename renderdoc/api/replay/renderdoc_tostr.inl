@@ -914,7 +914,6 @@ rdcstr DoStringise(const ResourceUsage &el)
     STRINGISE_ENUM_CLASS_NAMED(Pipeline, "Pipeline");
     STRINGISE_ENUM_CLASS_NAMED(PipelineLayout, "Pipeline Layout");
     STRINGISE_ENUM_CLASS_NAMED(DescriptorStore, "Descriptor Store");
-    STRINGISE_ENUM_CLASS_NAMED(DescriptorSetLayout, "Descriptor Set Layout");
     STRINGISE_ENUM_CLASS_NAMED(RenderPass, "Render Pass");
     STRINGISE_ENUM_CLASS_NAMED(Framebuffer, "Framebuffer");
     STRINGISE_ENUM_CLASS_NAMED(Sampler, "Sampler");
@@ -926,8 +925,6 @@ rdcstr DoStringise(const ResourceUsage &el)
     STRINGISE_ENUM_CLASS_NAMED(Bind, "Bind");
     STRINGISE_ENUM_CLASS_NAMED(Unbind, "Unbind");
 
-    STRINGISE_ENUM_CLASS_NAMED(GetStatus, "Get Status");
-    STRINGISE_ENUM_CLASS_NAMED(ReadCounter, "Read Counter");
     STRINGISE_ENUM_CLASS_NAMED(DescriptorStoreWrite, "Descriptor Store Write");
     STRINGISE_ENUM_CLASS_NAMED(SparseBindingUpdate, "Sparse Binding Update");
     STRINGISE_ENUM_CLASS_NAMED(Recorded, "Command Recorded");
@@ -935,6 +932,7 @@ rdcstr DoStringise(const ResourceUsage &el)
     STRINGISE_ENUM_CLASS_NAMED(Reset, "Reset");
     STRINGISE_ENUM_CLASS_NAMED(Signal, "Signal");
     STRINGISE_ENUM_CLASS_NAMED(Wait, "Wait");
+    STRINGISE_ENUM_CLASS_NAMED(CPUQueryStatus, "CPU Check Status");
 
     STRINGISE_ENUM_CLASS_NAMED(Submit, "Submit");
     STRINGISE_ENUM_CLASS_NAMED(Present, "Present");

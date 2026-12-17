@@ -3123,14 +3123,6 @@ Note that a resource may be used for more than one thing in one event, see :clas
 
 )",
           R"(
-.. data:: GetStatus
-
-  Getting the status of a synchronisation resource i.e. Vulkan Fence.
-
-.. data:: ReadCounter
-
-  Reading the count value of a resource i.e. Vulkan/GL Semaphore, GL Query.
-
 .. data:: DescriptorStoreWrite
 
   Updating a Descriptor collection resource i.e. Vukan :data:`VKDescriptorSet <renderdoc.VKDescriptorSet>`, D3D12 DescriptorHeap.
@@ -3158,6 +3150,10 @@ Note that a resource may be used for more than one thing in one event, see :clas
 .. data:: Wait
 
   The synchronisation resource is waited on i.e. Fence, Event, Semaphore.
+
+.. data:: CPUQueryStatus
+
+  Querying the status of an opaque synchronisation or counter resource.e. Vulkan Fence.
 
 .. data:: Submit
 
@@ -3260,8 +3256,7 @@ enum class ResourceUsage : uint32_t
   Unbind,
   Bind,
 
-  GetStatus,
-  ReadCounter,
+  Predication,
   DescriptorStoreWrite,
   SparseBindingUpdate,
   Recorded,
@@ -3269,6 +3264,7 @@ enum class ResourceUsage : uint32_t
   Reset,
   Signal,
   Wait,
+  CPUQueryStatus,
 
   Submit,
   Present,
