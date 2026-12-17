@@ -661,6 +661,7 @@ WrappedOpenGL::WrappedOpenGL(GLPlatform &platform)
 
   RDCEraseEl(m_ActiveQueries);
   m_ActiveConditional = false;
+  m_ActiveConditionalQuery = GLResource();
   m_ActiveFeedback = false;
 
   if(RenderDoc::Inst().IsReplayApp())
@@ -5390,6 +5391,7 @@ RDResult WrappedOpenGL::ContextReplayLog(CaptureState readType, uint32_t startEv
     {
       GL.glEndConditionalRender();
       m_ActiveConditional = false;
+      m_ActiveConditionalQuery = GLResource();
     }
 
     if(m_ActiveFeedback)
@@ -5520,6 +5522,7 @@ RDResult WrappedOpenGL::ContextReplayLog(CaptureState readType, uint32_t startEv
     {
       GL.glEndConditionalRender();
       m_ActiveConditional = false;
+      m_ActiveConditionalQuery = GLResource();
     }
 
     if(m_ActiveFeedback)

@@ -216,9 +216,11 @@ public:
   };
 
 private:
-  bool m_ActiveQueries[MAX_QUERIES]
-                      [MAX_QUERY_INDICES];    // first index type, second index (for some, always 0)
+  // first index type, second index (for some, always 0)
+  bool m_ActiveQueries[MAX_QUERIES][MAX_QUERY_INDICES];
+  GLResource m_ActiveQueryObjects[MAX_QUERIES][MAX_QUERY_INDICES];
   bool m_ActiveConditional;
+  GLResource m_ActiveConditionalQuery;
   bool m_ActiveFeedback;
   bool m_WasActiveFeedback = false;
 

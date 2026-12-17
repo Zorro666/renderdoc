@@ -43,6 +43,7 @@ rdcstr DoStringise(const GLsyncbitfield &el)
 
   BEGIN_BITFIELD_STRINGISE(GLsyncbitfield);
   {
+    STRINGISE_BITFIELD_BIT_NAMED(0, "GL_NONE");
     STRINGISE_BITFIELD_BIT_NAMED(SYNC_FLUSH_COMMANDS_BIT, "GL_SYNC_FLUSH_COMMANDS_BIT");
   }
   END_BITFIELD_STRINGISE();
@@ -322,6 +323,7 @@ bool WrappedOpenGL::Serialise_glBeginQuery(SerialiserType &ser, GLenum target, G
     {
       GL.glBeginQuery(target, query.name);
       m_ActiveQueries[QueryIdx(target)][0] = true;
+      m_ActiveQueryObjects[QueryIdx(target)][0] = query;
     }
 
     if(IsAddingEvents())
@@ -365,6 +367,7 @@ bool WrappedOpenGL::Serialise_glBeginQueryIndexed(SerialiserType &ser, GLenum ta
     {
       GL.glBeginQueryIndexed(target, index, query.name);
       m_ActiveQueries[QueryIdx(target)][index] = true;
+      m_ActiveQueryObjects[QueryIdx(target)][index] = query;
     }
 
     if(IsAddingEvents())
@@ -399,6 +402,10 @@ bool WrappedOpenGL::Serialise_glEndQuery(SerialiserType &ser, GLenum target)
 
   if(IsReplayingAndReading())
   {
+    if(IsAddingEvents())
+      AddEventResourceUsage(GetResourceManager()->GetResID(m_ActiveQueryObjects[QueryIdx(target)][0]),
+                            ResourceUsage::End);
+
     // Queries in the log interfere with the queries from FetchCounters.
     if(!m_FetchCounters)
     {
@@ -435,6 +442,11 @@ bool WrappedOpenGL::Serialise_glEndQueryIndexed(SerialiserType &ser, GLenum targ
 
   if(IsReplayingAndReading())
   {
+    if(IsAddingEvents())
+      AddEventResourceUsage(
+          GetResourceManager()->GetResID(m_ActiveQueryObjects[QueryIdx(target)][index]),
+          ResourceUsage::End);
+
     if(!m_FetchCounters)
     {
       GL.glEndQueryIndexed(target, index);
@@ -471,9 +483,9 @@ bool WrappedOpenGL::Serialise_glBeginConditionalRender(SerialiserType &ser, GLui
   if(IsReplayingAndReading())
   {
     m_ActiveConditional = true;
+    m_ActiveConditionalQuery = query;
     GL.glBeginConditionalRender(query.name, mode);
 
-    // Note there is no equivalent ResourceUsage::End
     if(IsAddingEvents())
       AddEventResourceUsage(GetResourceManager()->GetResID(query), ResourceUsage::Begin);
   }
@@ -503,6 +515,10 @@ bool WrappedOpenGL::Serialise_glEndConditionalRender(SerialiserType &ser)
 {
   if(IsReplayingAndReading())
   {
+    if(IsAddingEvents() && m_ActiveConditional)
+      AddEventResourceUsage(GetResourceManager()->GetResID(m_ActiveConditionalQuery),
+                            ResourceUsage::End);
+
     m_ActiveConditional = false;
     GL.glEndConditionalRender();
   }
