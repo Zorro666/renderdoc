@@ -1813,7 +1813,7 @@ bool WrappedOpenGL::Serialise_glUseProgramStages(SerialiserType &ser, GLuint pip
           if(prev && !prevProgs.contains(prev))
           {
             AddEventResourceUsage(GetResourceManager()->GetResID(ProgramRes(GetCtx(), prev)),
-                                  ResourceUsage::UnBind);
+                                  ResourceUsage::Unbind);
             prevProgs.push_back(prev);
           }
         }

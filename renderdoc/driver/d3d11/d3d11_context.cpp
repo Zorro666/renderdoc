@@ -1260,11 +1260,11 @@ void WrappedID3D11DeviceContext::AddUnbindUsageFromRenderStateChange(const D3D11
   for(int i = 0; i < D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT; i++)
   {
     if(prevRS.IA.VBs[i] && (prevRS.IA.VBs[i] != newRS.IA.VBs[i]))
-      AddEventResourceUsage(GetIDForDeviceChild(prevRS.IA.VBs[i]), ResourceUsage::UnBind);
+      AddEventResourceUsage(GetIDForDeviceChild(prevRS.IA.VBs[i]), ResourceUsage::Unbind);
   }
 
   if(prevRS.IA.IndexBuffer && (prevRS.IA.IndexBuffer != newRS.IA.IndexBuffer))
-    AddEventResourceUsage(GetIDForDeviceChild(prevRS.IA.IndexBuffer), ResourceUsage::UnBind);
+    AddEventResourceUsage(GetIDForDeviceChild(prevRS.IA.IndexBuffer), ResourceUsage::Unbind);
 
   const D3D11RenderState::Shader *prevShaders[] = {&prevRS.VS, &prevRS.HS, &prevRS.DS,
                                                    &prevRS.GS, &prevRS.PS, &prevRS.CS};
@@ -1278,35 +1278,35 @@ void WrappedID3D11DeviceContext::AddUnbindUsageFromRenderStateChange(const D3D11
     for(UINT i = 0; i < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT; i++)
     {
       if(prevSh->ConstantBuffers[i] && (prevSh->ConstantBuffers[i] != newSh->ConstantBuffers[i]))
-        AddEventResourceUsage(GetIDForDeviceChild(prevSh->ConstantBuffers[i]), ResourceUsage::UnBind);
+        AddEventResourceUsage(GetIDForDeviceChild(prevSh->ConstantBuffers[i]), ResourceUsage::Unbind);
     }
 
     for(UINT i = 0; i < D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT; i++)
     {
       if(prevSh->SRVs[i] && (prevSh->SRVs[i] != newSh->SRVs[i]))
-        AddEventResourceUsage(GetIDForDeviceChild(prevSh->SRVs[i]), ResourceUsage::UnBind);
+        AddEventResourceUsage(GetIDForDeviceChild(prevSh->SRVs[i]), ResourceUsage::Unbind);
     }
   }
 
   for(UINT i = 0; i < D3D11_1_UAV_SLOT_COUNT; i++)
   {
     if(prevRS.CSUAVs[i] && (prevRS.CSUAVs[i] != newRS.CSUAVs[i]))
-      AddEventResourceUsage(GetIDForDeviceChild(prevRS.CSUAVs[i]), ResourceUsage::UnBind);
+      AddEventResourceUsage(GetIDForDeviceChild(prevRS.CSUAVs[i]), ResourceUsage::Unbind);
   }
 
   for(UINT i = 0; i < D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT; ++i)
   {
     if(prevRS.OM.RenderTargets[i] && (prevRS.OM.RenderTargets[i] != newRS.OM.RenderTargets[i]))
-      AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.RenderTargets[i]), ResourceUsage::UnBind);
+      AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.RenderTargets[i]), ResourceUsage::Unbind);
   }
 
   if(prevRS.OM.DepthView && (prevRS.OM.DepthView != newRS.OM.DepthView))
-    AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.DepthView), ResourceUsage::UnBind);
+    AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.DepthView), ResourceUsage::Unbind);
 
   for(UINT i = 0; i < D3D11_1_UAV_SLOT_COUNT; ++i)
   {
     if(prevRS.OM.UAVs[i] && (prevRS.OM.UAVs[i] != newRS.OM.UAVs[i]))
-      AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.UAVs[i]), ResourceUsage::UnBind);
+      AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.UAVs[i]), ResourceUsage::Unbind);
   }
 }
 

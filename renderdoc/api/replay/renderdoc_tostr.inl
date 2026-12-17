@@ -926,7 +926,7 @@ rdcstr DoStringise(const ResourceUsage &el)
     STRINGISE_ENUM_CLASS_NAMED(VertexArrayObject, "Vertex Array Object");
 
     STRINGISE_ENUM_CLASS_NAMED(Bind, "Bind");
-    STRINGISE_ENUM_CLASS_NAMED(UnBind, "UnBind");
+    STRINGISE_ENUM_CLASS_NAMED(Unbind, "Unbind");
 
     STRINGISE_ENUM_CLASS_NAMED(GetStatus, "Get Status");
     STRINGISE_ENUM_CLASS_NAMED(ReadCounter, "Read Counter");

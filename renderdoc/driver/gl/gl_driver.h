@@ -323,7 +323,7 @@ private:
     ResourceId prevId = GetResourceManager()->GetResID(prev);
     ResourceId curId = GetResourceManager()->GetResID(cur);
     if(prevId != ResourceId())
-      AddResourceUsage(prevId, eid, ResourceUsage::UnBind);
+      AddResourceUsage(prevId, eid, ResourceUsage::Unbind);
     if(curId != ResourceId())
       AddResourceUsage(curId, eid, ResourceUsage::Bind);
   }

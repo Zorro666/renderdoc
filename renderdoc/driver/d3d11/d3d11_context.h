@@ -263,7 +263,7 @@ private:
   void AddResourceBind(ResourceId prev, ResourceId cur, uint32_t eid)
   {
     if(prev != ResourceId())
-      AddResourceUsage(prev, eid, ResourceUsage::UnBind);
+      AddResourceUsage(prev, eid, ResourceUsage::Unbind);
     if(cur != ResourceId())
       AddResourceUsage(cur, eid, ResourceUsage::Bind);
   }

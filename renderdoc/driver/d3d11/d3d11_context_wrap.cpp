@@ -3489,7 +3489,7 @@ bool WrappedID3D11DeviceContext::Serialise_OMSetRenderTargets(
         {
           if(prevRS.OM.RenderTargets[i] == m_CurrentPipelineState->OM.RenderTargets[i])
             AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.RenderTargets[i]),
-                                  ResourceUsage::UnBind);
+                                  ResourceUsage::Unbind);
 
           AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->OM.RenderTargets[i]),
                                 ResourceUsage::Bind);
@@ -3499,7 +3499,7 @@ bool WrappedID3D11DeviceContext::Serialise_OMSetRenderTargets(
       if(m_CurrentPipelineState->OM.DepthView)
       {
         if(prevRS.OM.DepthView == m_CurrentPipelineState->OM.DepthView)
-          AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.DepthView), ResourceUsage::UnBind);
+          AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.DepthView), ResourceUsage::Unbind);
 
         AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->OM.DepthView),
                               ResourceUsage::Bind);
@@ -3801,7 +3801,7 @@ bool WrappedID3D11DeviceContext::Serialise_OMSetRenderTargetsAndUnorderedAccessV
         {
           if(prevRS.OM.RenderTargets[i] == m_CurrentPipelineState->OM.RenderTargets[i])
             AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.RenderTargets[i]),
-                                  ResourceUsage::UnBind);
+                                  ResourceUsage::Unbind);
 
           AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->OM.RenderTargets[i]),
                                 ResourceUsage::Bind);
@@ -3811,7 +3811,7 @@ bool WrappedID3D11DeviceContext::Serialise_OMSetRenderTargetsAndUnorderedAccessV
       if(m_CurrentPipelineState->OM.DepthView)
       {
         if(prevRS.OM.DepthView == m_CurrentPipelineState->OM.DepthView)
-          AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.DepthView), ResourceUsage::UnBind);
+          AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.DepthView), ResourceUsage::Unbind);
 
         AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->OM.DepthView),
                               ResourceUsage::Bind);
@@ -3822,7 +3822,7 @@ bool WrappedID3D11DeviceContext::Serialise_OMSetRenderTargetsAndUnorderedAccessV
         if(m_CurrentPipelineState->OM.UAVs[i])
         {
           if(prevRS.OM.UAVs[i] == m_CurrentPipelineState->OM.UAVs[i])
-            AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.UAVs[i]), ResourceUsage::UnBind);
+            AddEventResourceUsage(GetIDForDeviceChild(prevRS.OM.UAVs[i]), ResourceUsage::Unbind);
 
           AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->OM.UAVs[i]),
                                 ResourceUsage::Bind);
@@ -5243,7 +5243,7 @@ bool WrappedID3D11DeviceContext::Serialise_CSSetUnorderedAccessViews(
         {
           if(prevRS.CSUAVs[i + StartSlot] == m_CurrentPipelineState->CSUAVs[i + StartSlot])
             AddEventResourceUsage(GetIDForDeviceChild(prevRS.CSUAVs[i + StartSlot]),
-                                  ResourceUsage::UnBind);
+                                  ResourceUsage::Unbind);
 
           AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->CSUAVs[i + StartSlot]),
                                 ResourceUsage::Bind);
@@ -7587,7 +7587,7 @@ bool WrappedID3D11DeviceContext::Serialise_SetPredication(SerialiserType &ser,
     {
       if(GetIDForDeviceChild(m_CurrentPipelineState->Predicate) != ResourceId())
         AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->Predicate),
-                              ResourceUsage::UnBind);
+                              ResourceUsage::Unbind);
       if(GetIDForDeviceChild(pPredicate) != ResourceId())
         AddEventResourceUsage(GetIDForDeviceChild(pPredicate), ResourceUsage::PredicationSrc);
     }

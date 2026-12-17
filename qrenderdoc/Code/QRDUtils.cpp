@@ -1644,7 +1644,7 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::InputAssemblerLayout: return lit("Input Assembler Layout");
       case ResourceUsage::VertexArrayObject: return lit("Vertex Array Object");
       case ResourceUsage::Bind: return lit("Bind");
-      case ResourceUsage::UnBind: return lit("UnBind");
+      case ResourceUsage::Unbind: return lit("Unbind");
       case ResourceUsage::GetStatus: return lit("Get Status");
       case ResourceUsage::ReadCounter: return lit("Read Counter");
       case ResourceUsage::DescriptorStoreWrite: return lit("Descriptor Heap Write");
@@ -1750,7 +1750,7 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::InputAssemblerLayout: return lit("Input Assembler Layout");
       case ResourceUsage::VertexArrayObject: return lit("Vertex Array Object");
       case ResourceUsage::Bind: return lit("Bind");
-      case ResourceUsage::UnBind: return lit("UnBind");
+      case ResourceUsage::Unbind: return lit("Unbind");
       case ResourceUsage::GetStatus: return lit("Get Status");
       case ResourceUsage::ReadCounter: return lit("Read Counter");
       case ResourceUsage::DescriptorStoreWrite: return lit("Descriptor Set Write");

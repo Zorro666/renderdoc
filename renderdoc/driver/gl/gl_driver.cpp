@@ -1460,7 +1460,7 @@ bool WrappedOpenGL::Serialise_ContextConfiguration(SerialiserType &ser, void *ct
   if(IsAddingEvents())
   {
     if(m_LoadingCurrentContextID != ResourceId())
-      AddEventResourceUsage(m_LoadingCurrentContextID, ResourceUsage::UnBind);
+      AddEventResourceUsage(m_LoadingCurrentContextID, ResourceUsage::Unbind);
     if(Context != ResourceId())
       AddEventResourceUsage(Context, ResourceUsage::Bind);
     m_LoadingCurrentContextID = Context;

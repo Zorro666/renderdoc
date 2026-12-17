@@ -1552,7 +1552,7 @@ rdcarray<PixelModification> ReplayController::PixelHistory(ResourceId target, ui
       case ResourceUsage::DescriptorStore:
       case ResourceUsage::DescriptorSetLayout:
       case ResourceUsage::Bind:
-      case ResourceUsage::UnBind:
+      case ResourceUsage::Unbind:
       case ResourceUsage::GetStatus:
       case ResourceUsage::ReadCounter:
       case ResourceUsage::Reset:

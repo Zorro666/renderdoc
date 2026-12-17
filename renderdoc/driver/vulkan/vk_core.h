@@ -149,7 +149,7 @@ struct VulkanEventNode
   void AddResourceBind(ResourceId prev, ResourceId cur)
   {
     if(prev != ResourceId())
-      AddUniqueResourceUsage(prev, ResourceUsage::UnBind);
+      AddUniqueResourceUsage(prev, ResourceUsage::Unbind);
     if(cur != ResourceId())
       AddUniqueResourceUsage(cur, ResourceUsage::Bind);
   }

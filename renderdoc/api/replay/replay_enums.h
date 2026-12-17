@@ -3125,7 +3125,7 @@ Note that a resource may be used for more than one thing in one event, see :clas
 
   The resource is bound i.e. as a resource to the render state or memory bound to a resource.
 
-.. data:: UnBind
+.. data:: Unbind
 
   The resource is unbound i.e. it was replaced in the render state.
 
@@ -3275,7 +3275,7 @@ enum class ResourceUsage : uint32_t
   InputAssemblerLayout,
   VertexArrayObject,
 
-  UnBind,
+  Unbind,
   Bind,
 
   GetStatus,

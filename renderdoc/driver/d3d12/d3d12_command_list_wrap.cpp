@@ -1313,7 +1313,7 @@ bool WrappedID3D12GraphicsCommandList::Serialise_SetPipelineState(SerialiserType
       {
         m_Cmd->AddEventResourceBind(oldPipe, state.pipe);
         if(state.stateobj != ResourceId())
-          m_Cmd->AddEventResourceUsage(state.stateobj, ResourceUsage::UnBind);
+          m_Cmd->AddEventResourceUsage(state.stateobj, ResourceUsage::Unbind);
       }
 
       if(pPipelineState)

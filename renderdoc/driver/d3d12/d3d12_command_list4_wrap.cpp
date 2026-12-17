@@ -688,7 +688,7 @@ bool WrappedID3D12GraphicsCommandList::Serialise_EndRenderPass(SerialiserType &s
           }
         }
         for(size_t i = 0; i < state.rts.size(); ++i)
-          eventNode.AddResourceUsage(state.rts[i].GetResResourceId(), ResourceUsage::UnBind);
+          eventNode.AddResourceUsage(state.rts[i].GetResResourceId(), ResourceUsage::Unbind);
 
         if(state.rpDSV.cpuDescriptor.ptr != 0)
         {
@@ -724,7 +724,7 @@ bool WrappedID3D12GraphicsCommandList::Serialise_EndRenderPass(SerialiserType &s
           if(discard)
             eventNode.AddResourceUsage(state.dsv.GetResResourceId(), ResourceUsage::Discard);
 
-          eventNode.AddResourceUsage(state.dsv.GetResResourceId(), ResourceUsage::UnBind);
+          eventNode.AddResourceUsage(state.dsv.GetResResourceId(), ResourceUsage::Unbind);
         }
       }
 

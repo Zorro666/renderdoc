@@ -2548,8 +2548,8 @@ bool WrappedVulkan::Serialise_vkCmdEndRenderPass(SerialiserType &ser, VkCommandB
           AddAction(action);
 
           VulkanEventNode &eventNode = GetLastEventNode();
-          eventNode.AddResourceUsage(renderstate.GetFramebuffer(), ResourceUsage::UnBind);
-          eventNode.AddResourceUsage(renderstate.GetRenderPass(), ResourceUsage::UnBind);
+          eventNode.AddResourceUsage(renderstate.GetFramebuffer(), ResourceUsage::Unbind);
+          eventNode.AddResourceUsage(renderstate.GetRenderPass(), ResourceUsage::Unbind);
         }
 
         attachments = renderstate.GetFramebufferAttachments();
@@ -3146,8 +3146,8 @@ bool WrappedVulkan::Serialise_vkCmdEndRenderPass2(SerialiserType &ser, VkCommand
           AddAction(action);
 
           VulkanEventNode &eventNode = GetLastEventNode();
-          eventNode.AddResourceUsage(renderstate.GetFramebuffer(), ResourceUsage::UnBind);
-          eventNode.AddResourceUsage(renderstate.GetRenderPass(), ResourceUsage::UnBind);
+          eventNode.AddResourceUsage(renderstate.GetFramebuffer(), ResourceUsage::Unbind);
+          eventNode.AddResourceUsage(renderstate.GetRenderPass(), ResourceUsage::Unbind);
         }
 
         attachments = GetCmdRenderState().GetFramebufferAttachments();
@@ -3625,7 +3625,7 @@ bool WrappedVulkan::Serialise_vkCmdBindPipeline(SerialiserType &ser, VkCommandBu
         if(loading)
         {
           if(prevPipeline != ResourceId())
-            AddEventResourceUsage(prevPipeline, ResourceUsage::UnBind);
+            AddEventResourceUsage(prevPipeline, ResourceUsage::Unbind);
           AddEventResourceUsage(id, ResourceUsage::Bind);
         }
       }
@@ -6892,7 +6892,7 @@ bool WrappedVulkan::Serialise_vkCmdEndTransformFeedbackEXT(
         if(loading && pCounterBuffers)
         {
           for(uint32_t i = 0; i < bufferCount; i++)
-            AddEventResourceUsage(GetResID(pCounterBuffers[i]), ResourceUsage::UnBind);
+            AddEventResourceUsage(GetResID(pCounterBuffers[i]), ResourceUsage::Unbind);
         }
         renderstate.firstxfbcounter = 0;
         renderstate.xfbcounters.clear();
