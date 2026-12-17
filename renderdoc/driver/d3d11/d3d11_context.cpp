@@ -1393,7 +1393,7 @@ void WrappedID3D11DeviceContext::AddEvent()
   {
     m_Events.resize(apievent.eventId + 1);
     m_Events[apievent.eventId] = apievent;
-    AddResourceUsage(GetResourceID(), apievent.eventId, ResourceUsage::Recorded);
+    AddResourceUsage(m_CurContextId, apievent.eventId, ResourceUsage::Recorded);
   }
 }
 
