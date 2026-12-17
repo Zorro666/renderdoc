@@ -1605,7 +1605,6 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::DepthStencilTarget: return lit("Depthstencil");
 
       case ResourceUsage::Indirect: return lit("Indirect argument");
-      case ResourceUsage::TransformFeedback: return lit("Transform Feedback");
 
       case ResourceUsage::Clear: return lit("Clear");
       case ResourceUsage::Discard: return lit("Discard");
@@ -1703,7 +1702,6 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::DepthStencilTarget: return lit("FB Depthstencil");
 
       case ResourceUsage::Indirect: return lit("Indirect argument");
-      case ResourceUsage::TransformFeedback: return lit("Transform Feedback");
 
       case ResourceUsage::Clear: return lit("Clear");
       case ResourceUsage::Discard: return lit("Discard");

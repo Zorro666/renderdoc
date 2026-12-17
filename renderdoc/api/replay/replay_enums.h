@@ -3020,10 +3020,6 @@ Note that a resource may be used for more than one thing in one event, see :clas
 
   The resource is being used for indirect arguments.
 
-.. data:: TransformFeedback
-
-  The resource is being used for GL TransformFeedback.
-
 .. data:: Clear
 
   The resource is being cleared.
@@ -3224,7 +3220,6 @@ enum class ResourceUsage : uint32_t
   DepthStencilTarget,
 
   Indirect,
-  TransformFeedback,
 
   Clear,
   Discard,

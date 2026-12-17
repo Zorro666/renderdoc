@@ -688,7 +688,7 @@ bool WrappedOpenGL::Serialise_glDrawTransformFeedback(SerialiserType &ser, GLenu
 
       AddAction(action);
 
-      AddEventResourceUsage(GetResourceManager()->GetResID(xfb), ResourceUsage::TransformFeedback);
+      AddEventResourceUsage(GetResourceManager()->GetResID(xfb), ResourceUsage::Indirect);
     }
   }
 
@@ -762,7 +762,7 @@ bool WrappedOpenGL::Serialise_glDrawTransformFeedbackInstanced(SerialiserType &s
 
       AddAction(action);
 
-      AddEventResourceUsage(GetResourceManager()->GetResID(xfb), ResourceUsage::TransformFeedback);
+      AddEventResourceUsage(GetResourceManager()->GetResID(xfb), ResourceUsage::Indirect);
     }
   }
 
@@ -835,7 +835,7 @@ bool WrappedOpenGL::Serialise_glDrawTransformFeedbackStream(SerialiserType &ser,
 
       AddAction(action);
 
-      AddEventResourceUsage(GetResourceManager()->GetResID(xfb), ResourceUsage::TransformFeedback);
+      AddEventResourceUsage(GetResourceManager()->GetResID(xfb), ResourceUsage::Indirect);
     }
   }
 
@@ -912,7 +912,7 @@ bool WrappedOpenGL::Serialise_glDrawTransformFeedbackStreamInstanced(SerialiserT
 
       AddAction(action);
 
-      AddEventResourceUsage(GetResourceManager()->GetResID(xfb), ResourceUsage::TransformFeedback);
+      AddEventResourceUsage(GetResourceManager()->GetResID(xfb), ResourceUsage::Indirect);
     }
   }
 

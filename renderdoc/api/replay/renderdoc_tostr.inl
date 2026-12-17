@@ -894,7 +894,6 @@ rdcstr DoStringise(const ResourceUsage &el)
     STRINGISE_ENUM_CLASS_NAMED(DepthStencilTarget, "Depth/stencil target");
 
     STRINGISE_ENUM_CLASS_NAMED(Indirect, "Indirect parameters");
-    STRINGISE_ENUM_CLASS_NAMED(TransformFeedback, "Transform Feedback");
 
     STRINGISE_ENUM_CLASS_NAMED(Clear, "Clear");
     STRINGISE_ENUM_CLASS_NAMED(Discard, "Discard");
