@@ -5617,6 +5617,7 @@ void WrappedOpenGL::AddUsage(const ActionDescription &a)
     const ShaderReflection *refl[NumShaderStages] = {NULL};
     GLuint progForStage[NumShaderStages] = {};
     ResourceId progIdForStage[NumShaderStages] = {};
+    ResourceId pipeId;
 
     GLuint curProg = 0;
     GL.glGetIntegerv(eGL_CURRENT_PROGRAM, (GLint *)&curProg);
@@ -5631,10 +5632,8 @@ void WrappedOpenGL::AddUsage(const ActionDescription &a)
       }
       else
       {
-        const WrappedOpenGL::PipelineData &pipeDetails =
-            GetPipeline(rm->GetResID(ProgramPipeRes(ctx, curProg)));
-
-        AddResourceUsage(rm->GetResID(ProgramPipeRes(ctx, curProg)), e, ResourceUsage::Pipeline);
+        pipeId = rm->GetResID(ProgramPipeRes(ctx, curProg));
+        const WrappedOpenGL::PipelineData &pipeDetails = GetPipeline(pipeId);
 
         for(int i = firstShader; i < firstShader + numShaders; i++)
         {
@@ -5758,6 +5757,8 @@ void WrappedOpenGL::AddUsage(const ActionDescription &a)
 
         AddResourceUsage(refl[i]->resourceId, e, SHUsage(i));
         AddResourceUsage(progIdForStage[i], e, SHUsage(i));
+        if(pipeId != ResourceId())
+          AddResourceUsage(pipeId, e, SHUsage(i));
       }
     }
     if(!isDispatch)
