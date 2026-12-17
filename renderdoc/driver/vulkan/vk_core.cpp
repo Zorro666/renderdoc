@@ -6472,7 +6472,7 @@ void WrappedVulkan::AddUsage(VulkanEventNode &eventNode)
 
   ResourceId pipe = pipeState.pipeline;
   if(!shaderObject)
-    eventNode.AddResourceUsage(pipe, ResourceUsage::Pipeline);
+    eventNode.AddResourceUsage(pipe, ResourceUsage::ActiveState);
 
   //////////////////////////////
   // Shaders
@@ -6880,8 +6880,8 @@ void WrappedVulkan::AddFramebufferUsage(VulkanEventNode &eventNode,
   if(renderPass != ResourceId() && framebuffer != ResourceId())
   {
     const VulkanCreationInfo::RenderPass &rp = c.m_RenderPass[renderPass];
-    eventNode.AddResourceUsage(renderPass, ResourceUsage::RenderPass);
-    eventNode.AddResourceUsage(framebuffer, ResourceUsage::Framebuffer);
+    eventNode.AddResourceUsage(renderPass, ResourceUsage::ActiveState);
+    eventNode.AddResourceUsage(framebuffer, ResourceUsage::ActiveState);
 
     if(subpass >= rp.subpasses.size())
     {

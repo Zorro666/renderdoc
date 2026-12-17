@@ -3065,29 +3065,9 @@ Note that a resource may be used for more than one thing in one event, see :clas
   The resource is written from the CPU, either directly as mapped memory or indirectly via a
   synchronous update.
 
-.. data:: Pipeline
-
-  A Pipeline Object i.e. Vulkan :data:`VKPipeline <renderdoc.VKPipeline>`, D3D12 Pipeline, GL Program Pipeline.
-
-.. data:: PipelineLayout
-
-  The PipelineLayout used when creating a Pipeline Object.
-
 .. data:: DescriptorStore
 
   A Descriptor collection resource i.e. Vukan :data:`VKDescriptorSet <renderdoc.VKDescriptorSet>`, D3D12 DescriptorHeap.
-
-.. data:: DescriptorSetLayout
-
-  The DescriptorSetLayout used when creating a Vulkan DescriptorSet.
-
-.. data:: RenderPass
-
-  The RenderPass Object in Vulkan :data: 'VKRenderPass <renderdoc.VKRenderPass>'.
-
-.. data:: Framebuffer
-
-  The FrameBuffer Object in Vulkan :data: 'VKFrameBuffer <renderdoc.VKFrameBuffer>'.
 
 .. data:: Sampler
 
@@ -3101,14 +3081,6 @@ Note that a resource may be used for more than one thing in one event, see :clas
 
   Used for Predicted/conditional rendering.
 
-.. data:: InputAssemblerLayout
-
-  Input Assembler Layout resource in D3D11.
-
-.. data:: VertexArrayObject
-
-  Vertex Array Object in GL.
-
 .. data:: Bind
 
   The resource is bound i.e. as a resource to the render state or memory bound to a resource.
@@ -3116,6 +3088,10 @@ Note that a resource may be used for more than one thing in one event, see :clas
 .. data:: Unbind
 
   The resource is unbound i.e. it was replaced in the render state.
+
+.. data:: ActiveState
+
+  The resource is used as part of the active pipeline state.
 
 )",
           R"(
@@ -3236,20 +3212,13 @@ enum class ResourceUsage : uint32_t
 
   CPUWrite,
 
-  Pipeline,
-  PipelineLayout,
   DescriptorStore,
-  DescriptorSetLayout,
-  RenderPass,
-  Framebuffer,
   Sampler,
   CounterBuffer,
-  Predication,
-  InputAssemblerLayout,
-  VertexArrayObject,
 
   Unbind,
   Bind,
+  ActiveState,
 
   Predication,
   DescriptorStoreWrite,

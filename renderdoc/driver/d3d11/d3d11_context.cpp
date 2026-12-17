@@ -1206,7 +1206,7 @@ void WrappedID3D11DeviceContext::AddUsage(const ActionDescription &a)
   // IA
 
   if(pipe->IA.Layout)
-    AddResourceUsage(GetIDForDeviceChild(pipe->IA.Layout), e, ResourceUsage::InputAssemblerLayout);
+    AddResourceUsage(GetIDForDeviceChild(pipe->IA.Layout), e, ResourceUsage::ActiveState);
 
   if(a.flags & ActionFlags::Indexed && pipe->IA.IndexBuffer != NULL)
     AddResourceUsage(GetIDForDeviceChild(pipe->IA.IndexBuffer), e, ResourceUsage::IndexBuffer);

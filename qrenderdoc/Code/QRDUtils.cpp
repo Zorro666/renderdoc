@@ -1621,8 +1621,6 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
 
       case ResourceUsage::CPUWrite: return lit("CPU Write");
 
-      case ResourceUsage::Pipeline: return lit("PSO");
-      case ResourceUsage::PipelineLayout: return lit("PSO Layout");
       case ResourceUsage::VS_Shader: return lit("VS - Shader");
       case ResourceUsage::HS_Shader: return lit("HS - Shader");
       case ResourceUsage::DS_Shader: return lit("DS - Shader");
@@ -1632,15 +1630,12 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::TS_Shader: return lit("AS - Shader");
       case ResourceUsage::MS_Shader: return lit("MS - Shader");
       case ResourceUsage::DescriptorStore: return lit("Descriptor Heap");
-      case ResourceUsage::RenderPass: return lit("Render Pass");
-      case ResourceUsage::Framebuffer: return lit("Framebuffer");
       case ResourceUsage::Sampler: return lit("Sampler");
       case ResourceUsage::CounterBuffer: return lit("Counter UAV");
       case ResourceUsage::Predication: return lit("Predication");
-      case ResourceUsage::InputAssemblerLayout: return lit("Input Assembler Layout");
-      case ResourceUsage::VertexArrayObject: return lit("Vertex Array Object");
       case ResourceUsage::Bind: return lit("Bind");
       case ResourceUsage::Unbind: return lit("Unbind");
+      case ResourceUsage::ActiveState: return lit("Active Pipeline State");
       case ResourceUsage::DescriptorStoreWrite: return lit("Descriptor Heap Write");
       case ResourceUsage::SparseBindingUpdate: return lit("Update Tile Mappings");
       case ResourceUsage::Reset: return lit("Reset");
@@ -1720,8 +1715,6 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
 
       case ResourceUsage::CPUWrite: return lit("CPU Write");
 
-      case ResourceUsage::Pipeline: return lit("PSO");
-      case ResourceUsage::PipelineLayout: return lit("PSO Layout");
       case ResourceUsage::VS_Shader: return lit("VS - Shader");
       case ResourceUsage::HS_Shader: return lit("HS - Shader");
       case ResourceUsage::DS_Shader: return lit("TCS - Shader");
@@ -1731,15 +1724,12 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::TS_Shader: return lit("TS - Shader");
       case ResourceUsage::MS_Shader: return lit("MS - Shader");
       case ResourceUsage::DescriptorStore: return lit("Descriptor Set");
-      case ResourceUsage::RenderPass: return lit("Render Pass");
-      case ResourceUsage::Framebuffer: return lit("Framebuffer");
       case ResourceUsage::Sampler: return lit("Sampler");
       case ResourceUsage::CounterBuffer: return lit("Counter Buffer");
       case ResourceUsage::Predication: return lit("Conditional Rendering");
-      case ResourceUsage::InputAssemblerLayout: return lit("Input Assembler Layout");
-      case ResourceUsage::VertexArrayObject: return lit("Vertex Array Object");
       case ResourceUsage::Bind: return lit("Bind");
       case ResourceUsage::Unbind: return lit("Unbind");
+      case ResourceUsage::ActiveState: return lit("Active Pipeline State");
       case ResourceUsage::DescriptorStoreWrite: return lit("Descriptor Set Write");
       case ResourceUsage::SparseBindingUpdate: return lit("Sparse Binding Update");
       case ResourceUsage::Reset: return lit("Reset");

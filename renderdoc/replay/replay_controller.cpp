@@ -1526,7 +1526,6 @@ rdcarray<PixelModification> ReplayController::PixelHistory(ResourceId target, ui
       case ResourceUsage::ResolveSrc:
       case ResourceUsage::Barrier:
       case ResourceUsage::Indirect:
-      case ResourceUsage::TransformFeedback:
       case ResourceUsage::VS_Shader:
       case ResourceUsage::HS_Shader:
       case ResourceUsage::DS_Shader:
@@ -1538,18 +1537,13 @@ rdcarray<PixelModification> ReplayController::PixelHistory(ResourceId target, ui
         // read-only, not a valid pixel history event
         continue;
 
-      case ResourceUsage::RenderPass:
-      case ResourceUsage::Framebuffer:
       case ResourceUsage::Sampler:
       case ResourceUsage::CounterBuffer:
       case ResourceUsage::Predication:
-      case ResourceUsage::InputAssemblerLayout:
-      case ResourceUsage::VertexArrayObject:
-      case ResourceUsage::Pipeline:
-      case ResourceUsage::PipelineLayout:
       case ResourceUsage::DescriptorStore:
       case ResourceUsage::Bind:
       case ResourceUsage::Unbind:
+      case ResourceUsage::ActiveState:
       case ResourceUsage::Reset:
       case ResourceUsage::Signal:
       case ResourceUsage::Wait:

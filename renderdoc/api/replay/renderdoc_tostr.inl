@@ -910,19 +910,14 @@ rdcstr DoStringise(const ResourceUsage &el)
 
     STRINGISE_ENUM_CLASS_NAMED(CPUWrite, "CPU Write");
 
-    STRINGISE_ENUM_CLASS_NAMED(Pipeline, "Pipeline");
-    STRINGISE_ENUM_CLASS_NAMED(PipelineLayout, "Pipeline Layout");
     STRINGISE_ENUM_CLASS_NAMED(DescriptorStore, "Descriptor Store");
-    STRINGISE_ENUM_CLASS_NAMED(RenderPass, "Render Pass");
-    STRINGISE_ENUM_CLASS_NAMED(Framebuffer, "Framebuffer");
     STRINGISE_ENUM_CLASS_NAMED(Sampler, "Sampler");
     STRINGISE_ENUM_CLASS_NAMED(CounterBuffer, "Counter Buffer");
     STRINGISE_ENUM_CLASS_NAMED(Predication, "Predication");
-    STRINGISE_ENUM_CLASS_NAMED(InputAssemblerLayout, "Input Assembler Layout");
-    STRINGISE_ENUM_CLASS_NAMED(VertexArrayObject, "Vertex Array Object");
 
     STRINGISE_ENUM_CLASS_NAMED(Bind, "Bind");
     STRINGISE_ENUM_CLASS_NAMED(Unbind, "Unbind");
+    STRINGISE_ENUM_CLASS_NAMED(ActiveState, "Active Pipeline State");
 
     STRINGISE_ENUM_CLASS_NAMED(DescriptorStoreWrite, "Descriptor Store Write");
     STRINGISE_ENUM_CLASS_NAMED(SparseBindingUpdate, "Sparse Binding Update");

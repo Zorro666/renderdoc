@@ -5765,7 +5765,7 @@ void WrappedOpenGL::AddUsage(const ActionDescription &a)
     {
       ResourceId vaoId = rm->GetResID(rs.VAO);
       if(vaoId != ResourceId())
-        AddResourceUsage(rm->GetResID(rs.VAO), e, ResourceUsage::VertexArrayObject);
+        AddResourceUsage(rm->GetResID(rs.VAO), e, ResourceUsage::ActiveState);
     }
   }
 

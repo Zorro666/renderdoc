@@ -2429,7 +2429,7 @@ void D3D12CommandData::AddUsage(const D3D12RenderState &state, D3D12EventNode &e
   if(state.pipe != ResourceId())
   {
     pipe = rm->GetResAs<WrappedID3D12PipelineState>(state.pipe);
-    eventNode.AddResourceUsage(state.pipe, ResourceUsage::Pipeline);
+    eventNode.AddResourceUsage(state.pipe, ResourceUsage::ActiveState);
   }
   // state.
   for(ResourceId id : state.heaps)
@@ -2439,7 +2439,7 @@ void D3D12CommandData::AddUsage(const D3D12RenderState &state, D3D12EventNode &e
 
   if((a.flags & ActionFlags::Dispatch) && state.compute.rootsig != ResourceId())
   {
-    eventNode.AddResourceUsage(state.compute.rootsig, ResourceUsage::PipelineLayout);
+    eventNode.AddResourceUsage(state.compute.rootsig, ResourceUsage::ActiveState);
     rootsig = &state.compute;
 
     if(pipe && pipe->IsCompute())
@@ -2452,7 +2452,7 @@ void D3D12CommandData::AddUsage(const D3D12RenderState &state, D3D12EventNode &e
   }
   else if(state.graphics.rootsig != ResourceId())
   {
-    eventNode.AddResourceUsage(state.graphics.rootsig, ResourceUsage::PipelineLayout);
+    eventNode.AddResourceUsage(state.graphics.rootsig, ResourceUsage::ActiveState);
     rootsig = &state.graphics;
 
     if(pipe && pipe->IsGraphics())
