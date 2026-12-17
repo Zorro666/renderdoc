@@ -2823,7 +2823,7 @@ enum class MessageSource : uint32_t
 
 DECLARE_REFLECTION_ENUM(MessageSource);
 
-DOCUMENT2(R"(How a resource is being used in the pipeline at a particular point.
+DOCUMENT3(R"(How a resource is being used in the pipeline at a particular point.
 
 Note that a resource may be used for more than one thing in one event, see :class:`EventUsage`.
 
@@ -3129,6 +3129,8 @@ Note that a resource may be used for more than one thing in one event, see :clas
 
   The resource is unbound i.e. it was replaced in the render state.
 
+)",
+          R"(
 .. data:: GetStatus
 
   Getting the status of a synchronisation resource i.e. Vulkan Fence.
