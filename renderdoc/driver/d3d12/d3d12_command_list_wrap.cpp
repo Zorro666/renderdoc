@@ -3081,7 +3081,6 @@ bool WrappedID3D12GraphicsCommandList::Serialise_SetMarker(SerialiserType &ser, 
 
         m_Cmd->AddEvent();
         m_Cmd->AddAction(action);
-        m_Cmd->GetLastEventNode().AddResourceUsage(m_Cmd->m_LastCmdListID, ResourceUsage::Marker);
       }
     }
   }
@@ -3157,7 +3156,6 @@ bool WrappedID3D12GraphicsCommandList::Serialise_BeginEvent(SerialiserType &ser,
 
         m_Cmd->AddEvent();
         m_Cmd->AddAction(action);
-        m_Cmd->GetLastEventNode().AddResourceUsage(m_Cmd->m_LastCmdListID, ResourceUsage::Marker);
       }
     }
   }
@@ -3216,7 +3214,6 @@ bool WrappedID3D12GraphicsCommandList::Serialise_EndEvent(SerialiserType &ser)
 
         m_Cmd->AddEvent();
         m_Cmd->AddAction(action);
-        m_Cmd->GetLastEventNode().AddResourceUsage(m_Cmd->m_LastCmdListID, ResourceUsage::Marker);
       }
     }
   }

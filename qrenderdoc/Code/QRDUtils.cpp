@@ -1657,7 +1657,6 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::Begin: return lit("Begin");
       case ResourceUsage::End: return lit("End");
       case ResourceUsage::Recorded: return lit("Recorded");
-      case ResourceUsage::Marker: return lit("Marker");
       case ResourceUsage::Present: return lit("Present");
     }
   }
@@ -1763,7 +1762,6 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::Begin: return lit("Begin");
       case ResourceUsage::End: return lit("End");
       case ResourceUsage::Recorded: return lit("Recorded");
-      case ResourceUsage::Marker: return lit("Marker");
       case ResourceUsage::Present: return lit("Present");
     }
   }

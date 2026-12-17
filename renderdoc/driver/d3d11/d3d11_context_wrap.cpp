@@ -72,7 +72,6 @@ bool WrappedID3D11DeviceContext::Serialise_SetMarker(SerialiserType &ser, uint32
 
       AddEvent();
       AddAction(action);
-      AddEventResourceUsage(GetResourceID(), ResourceUsage::Marker);
     }
   }
 
@@ -111,7 +110,6 @@ bool WrappedID3D11DeviceContext::Serialise_PushMarker(SerialiserType &ser, uint3
 
       AddEvent();
       AddAction(action);
-      AddEventResourceUsage(GetResourceID(), ResourceUsage::Marker);
     }
   }
 
@@ -133,7 +131,6 @@ bool WrappedID3D11DeviceContext::Serialise_PopMarker(SerialiserType &ser)
 
       AddEvent();
       AddAction(action);
-      AddEventResourceUsage(GetResourceID(), ResourceUsage::Marker);
     }
   }
 

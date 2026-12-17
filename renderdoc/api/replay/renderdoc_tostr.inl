@@ -940,7 +940,6 @@ rdcstr DoStringise(const ResourceUsage &el)
     STRINGISE_ENUM_CLASS_NAMED(Close, "Close");
 
     STRINGISE_ENUM_CLASS_NAMED(Submit, "Submit");
-    STRINGISE_ENUM_CLASS_NAMED(Marker, "Marker");
     STRINGISE_ENUM_CLASS_NAMED(Present, "Present");
 
     STRINGISE_ENUM_CLASS_NAMED(Begin, "Begin");

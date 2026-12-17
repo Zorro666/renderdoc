@@ -1247,7 +1247,6 @@ bool WrappedID3D12CommandQueue::Serialise_SetMarker(SerialiserType &ser, UINT Me
 
       m_Cmd.AddEvent();
       m_Cmd.AddAction(action);
-      m_Cmd.GetLastEventNode().AddResourceUsage(GetResID(pQueue), ResourceUsage::Marker);
     }
   }
 
@@ -1308,7 +1307,6 @@ bool WrappedID3D12CommandQueue::Serialise_BeginEvent(SerialiserType &ser, UINT M
 
       m_Cmd.AddEvent();
       m_Cmd.AddAction(action);
-      m_Cmd.GetLastEventNode().AddResourceUsage(GetResID(pQueue), ResourceUsage::Marker);
     }
   }
 

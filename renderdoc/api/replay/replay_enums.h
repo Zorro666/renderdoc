@@ -3147,10 +3147,6 @@ Note that a resource may be used for more than one thing in one event, see :clas
 
   Updating the Sparse Binding for a resource.
 
-.. data:: Marker
-
-  The resource is associated with a marker or label.
-
 .. data:: Present
 
   The resource is associated with a present i.e. Command Queue
@@ -3282,7 +3278,6 @@ enum class ResourceUsage : uint32_t
   ReadCounter,
   DescriptorStoreWrite,
   SparseBindingUpdate,
-  Marker,
   Recorded,
 
   Reset,

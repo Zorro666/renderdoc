@@ -1560,7 +1560,6 @@ rdcarray<PixelModification> ReplayController::PixelHistory(ResourceId target, ui
       case ResourceUsage::Wait:
       case ResourceUsage::Close:
       case ResourceUsage::Submit:
-      case ResourceUsage::Marker:
       case ResourceUsage::Recorded:
       case ResourceUsage::Begin:
       case ResourceUsage::End:

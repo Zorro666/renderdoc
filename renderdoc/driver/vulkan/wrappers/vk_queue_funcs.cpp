@@ -2130,8 +2130,6 @@ bool WrappedVulkan::Serialise_vkQueueBeginDebugUtilsLabelEXT(SerialiserType &ser
 
       AddEvent();
       AddAction(action);
-      VulkanEventNode &eventNode = GetLastEventNode();
-      eventNode.AddResourceUsage(GetResID(queue), ResourceUsage::Marker);
     }
   }
 
@@ -2179,8 +2177,6 @@ bool WrappedVulkan::Serialise_vkQueueEndDebugUtilsLabelEXT(SerialiserType &ser, 
 
       AddEvent();
       AddAction(action);
-      VulkanEventNode &eventNode = GetLastEventNode();
-      eventNode.AddResourceUsage(GetResID(queue), ResourceUsage::Marker);
     }
   }
 
@@ -2233,8 +2229,6 @@ bool WrappedVulkan::Serialise_vkQueueInsertDebugUtilsLabelEXT(SerialiserType &se
 
       AddEvent();
       AddAction(action);
-      VulkanEventNode &eventNode = GetLastEventNode();
-      eventNode.AddResourceUsage(GetResID(queue), ResourceUsage::Marker);
     }
   }
 
