@@ -337,8 +337,8 @@ void WrappedVulkan::ReplayQueueSubmit(VkQueue queue, VkSubmitInfo2 submitInfo, r
         eventNode.addActionUse = false;
         eventNode.addSubmit = true;
         eventNode.cmdBufId = cmd;
-        eventNode.AddResourceUsage(cmd, ResourceUsage::Reset);
-        eventNode.AddResourceUsage(cmdBufInfo.commandBuffer, ResourceUsage::Reset);
+        eventNode.AddResourceUsage(cmd, ResourceUsage::Begin);
+        eventNode.AddResourceUsage(cmdBufInfo.commandBuffer, ResourceUsage::Begin);
         eventNode.AddResourceUsage(GetResID(queue), ResourceUsage::Submit);
       }
 
@@ -357,9 +357,8 @@ void WrappedVulkan::ReplayQueueSubmit(VkQueue queue, VkSubmitInfo2 submitInfo, r
         VulkanEventNode &eventNode = GetLastEventNode();
         eventNode.event.chunkIndex = cmdBufInfo.endChunk;
         eventNode.addActionUse = false;
-        eventNode.AddResourceUsage(cmd, ResourceUsage::Submit);
-        eventNode.AddResourceUsage(cmdBufInfo.commandBuffer, ResourceUsage::Submit);
-        eventNode.AddResourceUsage(GetResID(queue), ResourceUsage::Submit);
+        eventNode.AddResourceUsage(cmd, ResourceUsage::End);
+        eventNode.AddResourceUsage(cmdBufInfo.commandBuffer, ResourceUsage::End);
         if(localAnnotations)
         {
           // Modify using the annotations stored in the event node

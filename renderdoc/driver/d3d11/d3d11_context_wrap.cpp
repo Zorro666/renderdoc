@@ -5710,7 +5710,8 @@ bool WrappedID3D11DeviceContext::Serialise_ExecuteCommandList(SerialiserType &se
       action.flags |= ActionFlags::CmdList;
 
       AddAction(action);
-      AddEventResourceUsage(CommandList, ResourceUsage::Submit);
+      AddEventResourceUsage(m_CurContextId, ResourceUsage::Submit);
+      AddEventResourceUsage(CommandList, ResourceUsage::Begin);
     }
   }
 
@@ -5847,7 +5848,8 @@ bool WrappedID3D11DeviceContext::Serialise_FinishCommandList(SerialiserType &ser
     action.flags |= ActionFlags::CmdList;
 
     AddAction(action);
-    AddEventResourceUsage(pCommandList, ResourceUsage::Close);
+    AddEventResourceUsage(pCommandList, ResourceUsage::End);
+    AddEventResourceUsage(m_CurContextId, ResourceUsage::End);
 
     m_pDevice->AddResource(pCommandList, ResourceType::CommandBuffer, "Command List");
 

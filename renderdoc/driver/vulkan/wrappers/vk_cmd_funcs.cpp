@@ -5288,8 +5288,10 @@ bool WrappedVulkan::Serialise_vkCmdExecuteCommands(SerialiserType &ser, VkComman
         beginNode.startChildExecute = true;
         beginNode.cmdBufId = m_LastCmdBufferID;
         beginNode.childCmdBufId = cmd;
-        beginNode.AddResourceUsage(cmd, ResourceUsage::Reset);
-        beginNode.AddResourceUsage(cmdBufInfo.commandBuffer, ResourceUsage::Reset);
+        beginNode.AddResourceUsage(cmd, ResourceUsage::Begin);
+        beginNode.AddResourceUsage(cmdBufInfo.commandBuffer, ResourceUsage::Begin);
+        beginNode.AddResourceUsage(m_LastCmdBufferID, ResourceUsage::Submit);
+        beginNode.AddResourceUsage(parentCmdBufInfo.commandBuffer, ResourceUsage::Submit);
 
         if(!parentActiveRenderPass &&
            (cmdBufInfo.beginFlags & VK_COMMAND_BUFFER_USAGE_RENDER_PASS_CONTINUE_BIT))
@@ -5326,8 +5328,8 @@ bool WrappedVulkan::Serialise_vkCmdExecuteCommands(SerialiserType &ser, VkComman
         VulkanEventNode &endNode = GetLastEventNode();
         endNode.endChildExecute = true;
         endNode.childCmdBufId = cmd;
-        endNode.AddResourceUsage(cmd, ResourceUsage::Submit);
-        endNode.AddResourceUsage(cmdBufInfo.commandBuffer, ResourceUsage::Submit);
+        endNode.AddResourceUsage(cmd, ResourceUsage::End);
+        endNode.AddResourceUsage(cmdBufInfo.commandBuffer, ResourceUsage::End);
       }
 
       // add an extra pop marker

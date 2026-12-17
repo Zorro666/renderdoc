@@ -1652,11 +1652,10 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::Reset: return lit("Reset");
       case ResourceUsage::Signal: return lit("Signal");
       case ResourceUsage::Wait: return lit("Wait");
-      case ResourceUsage::Close: return lit("Close");
       case ResourceUsage::Submit: return lit("Submit");
       case ResourceUsage::Begin: return lit("Begin");
       case ResourceUsage::End: return lit("End");
-      case ResourceUsage::Recorded: return lit("Recorded");
+      case ResourceUsage::Recorded: return lit("Command Recorded");
       case ResourceUsage::Present: return lit("Present");
     }
   }
@@ -1757,11 +1756,10 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::Reset: return lit("Reset");
       case ResourceUsage::Signal: return lit("Signal");
       case ResourceUsage::Wait: return lit("Wait");
-      case ResourceUsage::Close: return lit("Close");
       case ResourceUsage::Submit: return lit("Submit");
       case ResourceUsage::Begin: return lit("Begin");
       case ResourceUsage::End: return lit("End");
-      case ResourceUsage::Recorded: return lit("Recorded");
+      case ResourceUsage::Recorded: return lit("Command Recorded");
       case ResourceUsage::Present: return lit("Present");
     }
   }

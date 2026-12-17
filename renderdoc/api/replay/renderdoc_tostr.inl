@@ -932,12 +932,11 @@ rdcstr DoStringise(const ResourceUsage &el)
     STRINGISE_ENUM_CLASS_NAMED(ReadCounter, "Read Counter");
     STRINGISE_ENUM_CLASS_NAMED(DescriptorStoreWrite, "Descriptor Store Write");
     STRINGISE_ENUM_CLASS_NAMED(SparseBindingUpdate, "Sparse Binding Update");
-    STRINGISE_ENUM_CLASS_NAMED(Recorded, "Recorded");
+    STRINGISE_ENUM_CLASS_NAMED(Recorded, "Command Recorded");
 
     STRINGISE_ENUM_CLASS_NAMED(Reset, "Reset");
     STRINGISE_ENUM_CLASS_NAMED(Signal, "Signal");
     STRINGISE_ENUM_CLASS_NAMED(Wait, "Wait");
-    STRINGISE_ENUM_CLASS_NAMED(Close, "Close");
 
     STRINGISE_ENUM_CLASS_NAMED(Submit, "Submit");
     STRINGISE_ENUM_CLASS_NAMED(Present, "Present");

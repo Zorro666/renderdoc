@@ -631,8 +631,9 @@ bool WrappedID3D12CommandQueue::Serialise_ExecuteCommandLists(SerialiserType &se
           eventNode.addActionUse = false;
           eventNode.addPrimaryExecute = true;
           eventNode.primaryCmdId = cmd;
-          eventNode.AddResourceUsage(cmd, ResourceUsage::Reset);
-          eventNode.AddResourceUsage(cmdListInfo.commandList, ResourceUsage::Reset);
+          eventNode.AddResourceUsage(cmd, ResourceUsage::Begin);
+          eventNode.AddResourceUsage(cmdListInfo.commandList, ResourceUsage::Begin);
+          eventNode.AddResourceUsage(GetResID(pQueue), ResourceUsage::Submit);
         }
 
         // insert the baked command buffer into the root events, resolving indirect actions
@@ -650,8 +651,8 @@ bool WrappedID3D12CommandQueue::Serialise_ExecuteCommandLists(SerialiserType &se
           D3D12EventNode &eventNode = m_Cmd.GetLastEventNode();
           eventNode.event.chunkIndex = cmdListInfo.endChunk;
           eventNode.addActionUse = false;
-          eventNode.AddResourceUsage(cmd, ResourceUsage::Close);
-          eventNode.AddResourceUsage(cmdListInfo.commandList, ResourceUsage::Close);
+          eventNode.AddResourceUsage(cmd, ResourceUsage::End);
+          eventNode.AddResourceUsage(cmdListInfo.commandList, ResourceUsage::End);
           if(localAnnotations)
           {
             // Modify using the annotations stored in the event node

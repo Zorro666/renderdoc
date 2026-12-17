@@ -3149,15 +3149,15 @@ Note that a resource may be used for more than one thing in one event, see :clas
 
 .. data:: Present
 
-  The resource is being presented to a display
+  The resource is being presented to a display.
 
 .. data:: Recorded
 
-  The resource is recorded into i.e. Command Buffer, Command List
+  A command is recorded into the command buffer.
 
 .. data:: Reset
 
-  The resource is reset i.e. Fence, Event, Semaphore, Command Buffer, Command List.
+  The resource is reset to a default state.
 
 .. data:: Signal
 
@@ -3167,21 +3167,17 @@ Note that a resource may be used for more than one thing in one event, see :clas
 
   The synchronisation resource is waited on i.e. Fence, Event, Semaphore.
 
-.. data:: Close
-
-  The resource is closed/finished/ended i.e. Command List, Query.
-
 .. data:: Submit
 
-  The resource is submitted i.e. Command Buffer, Command List.
+  A command buffer is being submitted into this resource, or synchronisation primitive submitted to a queue.
 
 .. data:: Begin
 
-  The resource starts recording i.e. Query, Command Buffer, Command List.
+  The resource starts recording data or commands.
 
 .. data:: End
 
-  The resource stops recording i.e. Query, Command Buffer, Command List.
+  The resource stops recording data or commands.
 
 )");
 enum class ResourceUsage : uint32_t
@@ -3283,14 +3279,12 @@ enum class ResourceUsage : uint32_t
   Reset,
   Signal,
   Wait,
-  Close,
 
   Submit,
   Present,
 
   Begin,
   End,
-
 };
 
 DECLARE_REFLECTION_ENUM(ResourceUsage);
