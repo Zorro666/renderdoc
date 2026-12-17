@@ -1640,7 +1640,7 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::ImageView: return lit("ImageView");
       case ResourceUsage::BufferView: return lit("BufferView");
       case ResourceUsage::CounterBuffer: return lit("Counter UAV");
-      case ResourceUsage::PredicationSrc: return lit("Predication Source");
+      case ResourceUsage::Predication: return lit("Predication");
       case ResourceUsage::InputAssemblerLayout: return lit("Input Assembler Layout");
       case ResourceUsage::VertexArrayObject: return lit("Vertex Array Object");
       case ResourceUsage::Bind: return lit("Bind");
@@ -1744,7 +1744,7 @@ QString ToQStr(const ResourceUsage usage, const GraphicsAPI apitype)
       case ResourceUsage::ImageView: return lit("ImageView");
       case ResourceUsage::BufferView: return lit("BufferView");
       case ResourceUsage::CounterBuffer: return lit("Counter Buffer");
-      case ResourceUsage::PredicationSrc: return lit("Predication Source");
+      case ResourceUsage::Predication: return lit("Conditional Rendering");
       case ResourceUsage::InputAssemblerLayout: return lit("Input Assembler Layout");
       case ResourceUsage::VertexArrayObject: return lit("Vertex Array Object");
       case ResourceUsage::Bind: return lit("Bind");

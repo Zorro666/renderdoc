@@ -2506,6 +2506,10 @@ bool WrappedVulkan::Serialise_vkCmdClearAttachments(SerialiserType &ser,
         VulkanEventNode &eventNode = GetLastEventNode();
         const VulkanRenderState &state = m_BakedCmdBufferInfo[m_LastCmdBufferID].state;
 
+        // this is the only type of clear affected by conditional rendering, so handle it here
+        if(state.conditionalRendering.buffer != ResourceId())
+          eventNode.AddResourceUsage(state.conditionalRendering.buffer, ResourceUsage::Predication);
+
         if(state.GetRenderPass() != ResourceId() && state.GetFramebuffer() != ResourceId())
         {
           VulkanCreationInfo::RenderPass &rp = m_CreationInfo.m_RenderPass[state.GetRenderPass()];

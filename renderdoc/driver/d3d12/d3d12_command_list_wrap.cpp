@@ -3005,8 +3005,6 @@ bool WrappedID3D12GraphicsCommandList::Serialise_SetPredication(SerialiserType &
     else
     {
       Unwrap(pCommandList)->SetPredication(Unwrap(pBuffer), AlignedBufferOffset, Operation);
-      if(pBuffer)
-        m_Cmd->AddEventResourceUsage(GetResID(pBuffer), ResourceUsage::PredicationSrc);
 
       stateUpdate = true;
     }
@@ -3014,6 +3012,9 @@ bool WrappedID3D12GraphicsCommandList::Serialise_SetPredication(SerialiserType &
     if(stateUpdate)
     {
       D3D12RenderState &state = m_Cmd->m_BakedCmdListInfo[m_Cmd->m_LastCmdListID].state;
+
+      if(IsLoading(m_State))
+        m_Cmd->AddEventResourceBind(state.predication.buffer, GetResID(pBuffer));
 
       state.predication.buffer = GetResID(pBuffer);
       state.predication.offset = AlignedBufferOffset;

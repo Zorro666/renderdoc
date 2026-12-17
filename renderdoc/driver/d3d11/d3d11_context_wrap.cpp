@@ -7587,8 +7587,6 @@ bool WrappedID3D11DeviceContext::Serialise_SetPredication(SerialiserType &ser,
       if(GetIDForDeviceChild(m_CurrentPipelineState->Predicate) != ResourceId())
         AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->Predicate),
                               ResourceUsage::Unbind);
-      if(GetIDForDeviceChild(pPredicate) != ResourceId())
-        AddEventResourceUsage(GetIDForDeviceChild(pPredicate), ResourceUsage::PredicationSrc);
     }
     // we don't replay predication as it can be confusing and inconsistent. We just store the state
     // so that we can manually check whether it *would* have passed or failed.

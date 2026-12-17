@@ -7133,6 +7133,8 @@ bool WrappedVulkan::Serialise_vkCmdBeginConditionalRenderingEXT(
 
       {
         VulkanRenderState &renderstate = GetCmdRenderState();
+        if(loading)
+          AddEventResourceBind(renderstate.conditionalRendering.buffer, GetResID(BeginInfo.buffer));
         renderstate.conditionalRendering.buffer = GetResID(BeginInfo.buffer);
         renderstate.conditionalRendering.offset = BeginInfo.offset;
         renderstate.conditionalRendering.flags = BeginInfo.flags;
@@ -7199,6 +7201,8 @@ bool WrappedVulkan::Serialise_vkCmdEndConditionalRenderingEXT(SerialiserType &se
 
       {
         VulkanRenderState &renderstate = GetCmdRenderState();
+        if(loading)
+          AddEventResourceBind(renderstate.conditionalRendering.buffer, ResourceId());
         renderstate.conditionalRendering.buffer = ResourceId();
       }
 
@@ -9777,6 +9781,10 @@ bool WrappedVulkan::Serialise_vkCmdBeginCustomResolveEXT(
           attachments.push_back(GetResID(attInfo.imageView));
         }
       }
+
+      // this resolve is the only one affected by conditional rendering, so handle it here
+      if(renderstate.conditionalRendering.buffer != ResourceId())
+        AddEventResourceUsage(renderstate.conditionalRendering.buffer, ResourceUsage::Predication);
 
       attachments.push_back(GetResID(renderstate.dynamicRendering.depth.resolveImageView));
       attachments.push_back(GetResID(renderstate.dynamicRendering.stencil.resolveImageView));

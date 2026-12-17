@@ -3109,9 +3109,9 @@ Note that a resource may be used for more than one thing in one event, see :clas
 
   A Buffer used as a Counter Resource in D3D12.
 
-.. data:: PredicationSrc
+.. data:: Predication
 
-  A resource for Prediction in D3D11/D3D12.
+  Used for Predicted/conditional rendering.
 
 .. data:: InputAssemblerLayout
 
@@ -3263,7 +3263,7 @@ enum class ResourceUsage : uint32_t
   ImageView,
   BufferView,
   CounterBuffer,
-  PredicationSrc,
+  Predication,
   InputAssemblerLayout,
   VertexArrayObject,
 

@@ -232,7 +232,16 @@ bool WrappedID3D11DeviceContext::Serialise_UpdateSubresource1(
       }
 
       if(IsLoading(m_State))
+      {
         AddEventResourceUsage(GetIDForDeviceChild(pDstResource), ResourceUsage::CPUWrite);
+
+        // we don't apply predicates, but record the usage
+        if(GetIDForDeviceChild(m_CurrentPipelineState->Predicate) != ResourceId())
+        {
+          AddEventResourceUsage(GetIDForDeviceChild(m_CurrentPipelineState->Predicate),
+                                ResourceUsage::Predication);
+        }
+      }
     }
   }
   else

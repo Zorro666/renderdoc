@@ -2406,6 +2406,16 @@ void D3D12CommandData::AddUsage(const D3D12RenderState &state, D3D12EventNode &e
 {
   ActionDescription &a = eventNode.action;
 
+  if(state.predication.buffer != ResourceId())
+  {
+    // all of these action types are predicated
+    if(a.flags & (ActionFlags::Drawcall | ActionFlags::Dispatch | ActionFlags::Copy |
+                  ActionFlags::Clear | ActionFlags::Resolve | ActionFlags::MultiAction))
+    {
+      AddEventResourceUsage(state.predication.buffer, ResourceUsage::Predication);
+    }
+  }
+
   ActionFlags DrawMask = ActionFlags::Drawcall | ActionFlags::MeshDispatch | ActionFlags::Dispatch;
   if(!(a.flags & DrawMask))
     return;

@@ -6409,9 +6409,16 @@ void WrappedVulkan::AddUsage(VulkanEventNode &eventNode)
   if(!(action.flags & DrawMask))
     return;
 
-  bool compute = bool(action.flags & ActionFlags::Dispatch);
-
   const VulkanRenderState &state = m_BakedCmdBufferInfo[m_LastCmdBufferID].state;
+
+  // on vulkan there are few things affected by conditional rendering outside of normal draws or dispatches,
+  // they are handled separately (ie. it's not the same as D3D where it's all copies, all clears)
+  if(state.conditionalRendering.buffer != ResourceId())
+  {
+    AddEventResourceUsage(state.conditionalRendering.buffer, ResourceUsage::Predication);
+  }
+
+  bool compute = bool(action.flags & ActionFlags::Dispatch);
 
   if(!compute)
   {

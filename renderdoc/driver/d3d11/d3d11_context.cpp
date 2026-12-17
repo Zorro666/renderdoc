@@ -1119,6 +1119,16 @@ void WrappedID3D11DeviceContext::AddUsage(const ActionDescription &a)
   const D3D11RenderState *pipe = m_CurrentPipelineState;
   uint32_t e = a.eventId;
 
+  if(GetIDForDeviceChild(pipe->Predicate) != ResourceId())
+  {
+    // all of these action types are predicated
+    if(a.flags & (ActionFlags::Drawcall | ActionFlags::Dispatch | ActionFlags::Copy |
+                  ActionFlags::Clear | ActionFlags::GenMips | ActionFlags::Resolve))
+    {
+      AddEventResourceUsage(GetIDForDeviceChild(pipe->Predicate), ResourceUsage::Predication);
+    }
+  }
+
   ActionFlags ActionMask = ActionFlags::Drawcall | ActionFlags::Dispatch;
   if(!(a.flags & ActionMask))
     return;
