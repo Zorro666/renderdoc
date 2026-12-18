@@ -110,6 +110,7 @@ private slots:
   void on_viewContents_clicked();
   void on_resourceUsage_doubleClicked(const QModelIndex &index);
   void resourceUsage_SplitByMarker_toggled();
+  void resourceUsage_HideBindUnbinds_toggled();
 
 protected:
   void enterEvent(QEvent *event) override;
@@ -131,6 +132,7 @@ private:
   StructuredDataItemModel *m_ChunksModel;
   RichTextViewDelegate *m_delegate;
   bool m_SplitByMarker = false;
+  bool m_HideBindUnbinds = false;
 
   AnnotationDisplay *m_AnnotationView = NULL;
 };

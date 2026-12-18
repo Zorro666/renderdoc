@@ -140,6 +140,7 @@ ResourceInspector::ResourceInspector(ICaptureContext &ctx, QWidget *parent)
     : QFrame(parent), ui(new Ui::ResourceInspector), m_Ctx(ctx)
 {
   m_SplitByMarker = ctx.Config().ResourceUsage_SplitByMarker;
+  m_HideBindUnbinds = ctx.Config().ResourceUsage_HideBindUnbinds;
 
   ui->setupUi(this);
 
@@ -300,9 +301,19 @@ void ResourceInspector::Inspect(ResourceId id)
   m_Ctx.Replay().AsyncInvoke([this, id](IReplayController *r) {
     rdcarray<EventUsage> usage = r->GetUsage(id);
 
+    bool hidden = false;
+    if(m_HideBindUnbinds)
+    {
+      size_t before = usage.size();
+      usage.removeIf([](const EventUsage &u) {
+        return u.usage == ResourceUsage::Bind || u.usage == ResourceUsage::Unbind;
+      });
+      hidden = usage.size() < before;
+    }
+
     rdcarray<ShaderEntryPoint> entries = r->GetShaderEntryPoints(id);
 
-    GUIInvoke::call(this, [this, entries, usage] {
+    GUIInvoke::call(this, [this, entries, usage, hidden] {
       if(!entries.isEmpty())
       {
         m_Entries = entries;
@@ -357,6 +368,14 @@ void ResourceInspector::Inspect(ResourceId id)
           }
           ui->resourceUsage->addTopLevelItem(item);
         });
+
+        if(hidden)
+        {
+          RDTreeWidgetItem *hiddenNote =
+              new RDTreeWidgetItem({QString(), QString(), tr("Some usage was hidden")});
+          hiddenNote->setItalic(true);
+          ui->resourceUsage->addTopLevelItem(hiddenNote);
+        }
       }
 
       ui->resourceUsage->endUpdate();
@@ -724,6 +743,18 @@ void ResourceInspector::resourceUsage_SplitByMarker_toggled()
     ui->resourceUsage->setColumns({tr("EID"), tr("Usage"), tr("End Marker")});
 }
 
+void ResourceInspector::resourceUsage_HideBindUnbinds_toggled()
+{
+  m_HideBindUnbinds = !m_HideBindUnbinds;
+  m_Ctx.Config().ResourceUsage_HideBindUnbinds = m_HideBindUnbinds;
+  m_Ctx.Config().Save();
+
+  // force a refresh to pick up the new hiding/non-hiding of usage
+  ResourceId id = m_Resource;
+  m_Resource = ResourceId();
+  Inspect(id);
+}
+
 void ResourceInspector::resourceUsage_contextMenu(const QPoint &pos)
 {
   QMenu contextMenu(this);
@@ -731,17 +762,23 @@ void ResourceInspector::resourceUsage_contextMenu(const QPoint &pos)
   QAction splitByMarker(tr("Split By Marker"), this);
   splitByMarker.setCheckable(true);
   splitByMarker.setChecked(m_SplitByMarker);
+  QAction hideBindUnbinds(tr("Hide Bind/Unbind"), this);
+  hideBindUnbinds.setCheckable(true);
+  hideBindUnbinds.setChecked(m_HideBindUnbinds);
 
   RDTreeWidget *resourceUsage = ui->resourceUsage;
   QModelIndex index = resourceUsage->indexAt(pos);
 
   QObject::connect(&copyText, &QAction::triggered,
                    [resourceUsage, pos, index] { resourceUsage->copyIndex(pos, index); });
-  QObject::connect(&splitByMarker, &QAction::triggered,
-                   [this] { this->resourceUsage_SplitByMarker_toggled(); });
+  QObject::connect(&splitByMarker, &QAction::triggered, this,
+                   &ResourceInspector::resourceUsage_SplitByMarker_toggled);
+  QObject::connect(&hideBindUnbinds, &QAction::triggered, this,
+                   &ResourceInspector::resourceUsage_HideBindUnbinds_toggled);
 
   contextMenu.addAction(&copyText);
   contextMenu.addAction(&splitByMarker);
+  contextMenu.addAction(&hideBindUnbinds);
 
   RDDialog::show(&contextMenu, ui->resourceUsage->viewport()->mapToGlobal(pos));
 }

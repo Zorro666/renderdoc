@@ -784,7 +784,18 @@ DECLARE_REFLECTION_STRUCT(BugReport);
       "Defaults to ``False``."                                                                     \
       ""                                                                                           \
       ":type: bool");                                                                              \
-  CONFIG_SETTING_VAL(public, bool, bool, ResourceUsage_SplitByMarker, false)
+  CONFIG_SETTING_VAL(public, bool, bool, ResourceUsage_SplitByMarker, false)                       \
+                                                                                                   \
+  DOCUMENT("");                                                                                    \
+  DOCUMENT(                                                                                        \
+      "``True`` if :data:`~renderdoc.ResourceUsage.Bind` and "                                     \
+      ":data:`~renderdoc.ResourceUsage.Unbind` "                                                   \
+      "resource usage should be hidden in the resource inspector.\n"                               \
+      "\n:"                                                                                        \
+      "Defaults to ``False``."                                                                     \
+      ""                                                                                           \
+      ":type: bool");                                                                              \
+  CONFIG_SETTING_VAL(public, bool, bool, ResourceUsage_HideBindUnbinds, false)
 
 DOCUMENT(R"(The formatting mode used when displaying fields marked as Offsets or Sizes.
 
