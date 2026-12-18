@@ -7426,6 +7426,8 @@ bool WrappedID3D11DeviceContext::Serialise_Begin(SerialiserType &ser, ID3D11Asyn
   {
     ID3D11Asynchronous *unwrapped = NULL;
 
+    AddEventResourceUsage(GetIDForDeviceChild(pAsync), ResourceUsage::Begin);
+
     // only replay predicates which can affect rendering, don't re-submit queries or counters (that
     // might even interfere with queries we want to run)
     if(WrappedID3D11Predicate::IsAlloc(pAsync))
@@ -7493,6 +7495,8 @@ bool WrappedID3D11DeviceContext::Serialise_End(SerialiserType &ser, ID3D11Asynch
   if(IsReplayingAndReading() && pAsync)
   {
     ID3D11Asynchronous *unwrapped = NULL;
+
+    AddEventResourceUsage(GetIDForDeviceChild(pAsync), ResourceUsage::End);
 
     // only replay predicates which can affect rendering, don't re-submit queries or counters (that
     // might even interfere with queries we want to run)
