@@ -1997,7 +1997,7 @@ static const ActionDescription *GetParentMarker(ICaptureContext &ctx, uint32_t e
         }
       }
       actions.pop_back();
-      bool addChildren = (action->eventId < eventId);
+      bool addChildren = (action->eventId < eventId) || action->IsFakeMarker();
       if(!addChildren)
       {
         if(!action->children.empty())
@@ -2055,93 +2055,109 @@ uint32_t GetParentMarkerEventId(ICaptureContext &ctx, uint32_t eventId)
 void CombineUsageEvents(ICaptureContext &ctx, const rdcarray<EventUsage> &usage, bool splitByMarker,
                         std::function<void(uint32_t startEID, uint32_t endEID, ResourceUsage use)> callback)
 {
-  uint32_t start = 0;
-  uint32_t end = 0;
-  ResourceUsage us = ResourceUsage::IndexBuffer;
+  // we want to combine the provided usage into groupings as much as possible. We do not attempt to
+  // resort the usage, and assume that we only need to consider ranges contiguous on 'one axis' -
+  // ie. we do not expect to take usage like: "1, UsageA" "1, UsageB" "2, UsageA" "2, UsageB"
+  // and produce "1-2 UsageA" and "1-2 UsageB".
+  //
+  // We considered two EventUsage A and B to be distinct and non-contiguous if:
+  //   - The usage type changes (e.g. A.usage = IndexBuffer B.usage = VertexBuffer)
+  //   - splitByMarker is true and the parent event is different (e.g. A parent is 123 and B parent
+  //     is 234)
+  //
+  // There is another case to consider, if we have usage like "10, VertexBuffer" and "20, VertexBuffer"
+  // combining that into 10-20 VertexBuffer would be a good representation if we have two draws at
+  // 10 and 20 but a misleading representation if EID 15 is a draw that doesn't use this vertex buffer.
+  //
+  // To counter that, we will check the events after A and before B (exclusive range) and
+  // do a few further checks:
+  //   - If the event is a draw/dispatch action, A and B are distinct because there is a meaningful action
+  //     in between that shouldn't be elided by a range.
+  //   - splitByMarker is true and the parent event is different, for any type of event. This accounts
+  //     for an A-B-A problem if A and B are both under the same parent marker, but there is a push/pop
+  //     with other things in between.
 
-  uint32_t parentEID = 0;
+  uint32_t curRangeStart = 0;
+  uint32_t curRangeEnd = 0;
+  ResourceUsage curUsage = ResourceUsage::IndexBuffer;
+  uint32_t curRangeParentEID = 0;
+
   for(const EventUsage &u : usage)
   {
-    if(start == 0)
+    // if we don't currently have a valid range, start a single-EID range and continue
+    if(curRangeStart == 0)
     {
-      start = end = u.eventId;
-      us = u.usage;
-
-      parentEID = GetParentMarkerEventId(ctx, u.eventId);
+      curRangeStart = curRangeEnd = u.eventId;
+      curUsage = u.usage;
+      curRangeParentEID = GetParentMarkerEventId(ctx, u.eventId);
+      continue;
     }
 
-    if(u.usage == us && u.eventId == end)
+    // ignore duplicate usages, if the end of the range exactly matches the current usage it's a duplicate
+    if(curUsage == u.usage && curRangeEnd == u.eventId)
       continue;
 
-    const ActionDescription *action = ctx.GetAction(u.eventId);
-
+    // check the current usage 'u' against the end of the current range. If it's distinct by
+    // any of the metrics above, we submit the previous range and start a new one
     bool distinct = false;
 
-    const uint32_t newParentEID = GetParentMarkerEventId(ctx, u.eventId);
-
-    // if the usage is different from the last, add a new entry,
-    // or if the previous action link is broken.
-    if(u.usage != us || action == NULL || action->previousAction == 0 ||
-       (splitByMarker && (parentEID != newParentEID)))
-    {
+    // usage changed? this is distinct
+    if(curUsage != u.usage)
       distinct = true;
-    }
-    else
+
+    // splitByMarker enabled and the parent EID has changed? this is distinct
+    if(splitByMarker)
     {
-      // otherwise search back through real actions, to see if the
-      // last event was where we were - otherwise it's a new
-      // distinct set of actions and should have a separate
-      // entry in the context menu
-      const ActionDescription *prev = action->previousAction;
+      const uint32_t newParentEID = GetParentMarkerEventId(ctx, u.eventId);
 
-      while(prev != NULL && prev->eventId > end)
+      if(curRangeParentEID != newParentEID)
+        distinct = true;
+    }
+
+    // check every EID after the current range ends, and before the current usage
+    for(uint32_t checkEID = curRangeEnd + 1; checkEID < u.eventId; checkEID++)
+    {
+      const ActionDescription *action = ctx.GetAction(checkEID);
+
+      // if there are any draw/dispatch type actions in between, don't merge the usages across that range
+      if(action &&
+         action->flags & (ActionFlags::Dispatch | ActionFlags::MeshDispatch |
+                          ActionFlags::Drawcall | ActionFlags::MultiAction | ActionFlags::CmdList))
       {
-        if(splitByMarker)
-        {
-          const uint32_t prevParentEID = GetParentMarkerEventId(ctx, prev->eventId);
-          if(parentEID != prevParentEID)
-          {
-            distinct = true;
-            break;
-          }
-        }
+        distinct = true;
+        break;
+      }
 
-        if(!(prev->flags & (ActionFlags::Dispatch | ActionFlags::MeshDispatch |
-                            ActionFlags::Drawcall | ActionFlags::CmdList)))
-        {
-          prev = prev->previousAction;
-        }
-        else
+      // same as above - if splitByMarker enabled and the parent EID has changed on any intermediate
+      // EIDs then this should be considered distinct
+      if(splitByMarker)
+      {
+        const uint32_t newParentEID = GetParentMarkerEventId(ctx, checkEID);
+
+        if(curRangeParentEID != newParentEID)
         {
           distinct = true;
           break;
         }
-
-        if(prev == NULL)
-          distinct = true;
       }
     }
 
+    // if the current range is distinct, submit it and start a new range with the current usage
     if(distinct)
     {
-      callback(start, end, us);
-      if(end == u.eventId && us == u.usage)
-      {
-        start = 0;
-      }
-      else
-      {
-        start = end = u.eventId;
-        us = u.usage;
-        parentEID = newParentEID;
-      }
+      callback(curRangeStart, curRangeEnd, curUsage);
+      curRangeStart = curRangeEnd = u.eventId;
+      curUsage = u.usage;
+      curRangeParentEID = GetParentMarkerEventId(ctx, u.eventId);
+      continue;
     }
 
-    end = u.eventId;
+    // otherwise, extend the range
+    curRangeEnd = u.eventId;
   }
 
-  if(start != 0)
-    callback(start, end, us);
+  // we will have a trailing valid range, so submit that now
+  callback(curRangeStart, curRangeEnd, curUsage);
 }
 
 QVariant SDObject2Variant(const SDObject *obj, bool inlineImportant)
