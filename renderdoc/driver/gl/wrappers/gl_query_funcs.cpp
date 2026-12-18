@@ -82,7 +82,7 @@ bool WrappedOpenGL::Serialise_glFenceSync(SerialiserType &ser, GLsync real, GLen
     AddResource(sync, ResourceType::Sync, "Sync");
 
     if(IsAddingEvents())
-      AddEventResourceUsage(sync, ResourceUsage::Wait);
+      AddEventResourceUsage(sync, ResourceUsage::Signal);
   }
 
   return true;
