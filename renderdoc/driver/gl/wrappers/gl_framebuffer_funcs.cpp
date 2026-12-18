@@ -1615,9 +1615,6 @@ bool WrappedOpenGL::Serialise_glFramebufferDrawBufferEXT(SerialiserType &ser,
        buf == eGL_FRONT_RIGHT || buf == eGL_FRONT)
       buf = eGL_COLOR_ATTACHMENT0;
 
-    if(IsAddingEvents())
-      AddEventResourceUsage(GetResourceManager()->GetResID(framebuffer), ResourceUsage::Bind);
-
     GL.glFramebufferDrawBufferEXT(framebuffer.name, buf);
 
     AddResourceInitChunk(framebuffer);
@@ -1708,9 +1705,6 @@ bool WrappedOpenGL::Serialise_glFramebufferDrawBuffersEXT(SerialiserType &ser,
          buffers[i] == eGL_FRONT_LEFT || buffers[i] == eGL_FRONT_RIGHT || buffers[i] == eGL_FRONT)
         buffers[i] = eGL_COLOR_ATTACHMENT0;
     }
-
-    if(IsAddingEvents())
-      AddEventResourceUsage(GetResourceManager()->GetResID(framebuffer), ResourceUsage::Bind);
 
     GL.glFramebufferDrawBuffersEXT(framebuffer.name, n, bufs);
 
