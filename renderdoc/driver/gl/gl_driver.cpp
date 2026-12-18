@@ -5799,16 +5799,24 @@ void WrappedOpenGL::AddUsage(const ActionDescription &a)
   //////////////////////////////
   // Feedback
 
-  GLint maxCount = 0;
-  GL.glGetIntegerv(eGL_MAX_TRANSFORM_FEEDBACK_SEPARATE_ATTRIBS, &maxCount);
-
-  for(int i = 0; i < maxCount; i++)
+  if(m_ActiveFeedback)
   {
-    GLuint buffer = 0;
-    GL.glGetIntegeri_v(eGL_TRANSFORM_FEEDBACK_BUFFER_BINDING, i, (GLint *)&buffer);
+    GLint curxfb = 0;
+    GL.glGetIntegerv(eGL_TRANSFORM_FEEDBACK_BINDING, &curxfb);
+    if(curxfb)
+      AddResourceUsage(rm->GetResID(FeedbackRes(ctx, curxfb)), e, ResourceUsage::ActiveState);
 
-    if(buffer)
-      AddResourceUsage(rm->GetResID(BufferRes(ctx, buffer)), e, ResourceUsage::StreamOut);
+    GLint maxCount = 0;
+    GL.glGetIntegerv(eGL_MAX_TRANSFORM_FEEDBACK_SEPARATE_ATTRIBS, &maxCount);
+
+    for(int i = 0; i < maxCount; i++)
+    {
+      GLuint buffer = 0;
+      GL.glGetIntegeri_v(eGL_TRANSFORM_FEEDBACK_BUFFER_BINDING, i, (GLint *)&buffer);
+
+      if(buffer)
+        AddResourceUsage(rm->GetResID(BufferRes(ctx, buffer)), e, ResourceUsage::StreamOut);
+    }
   }
 
   //////////////////////////////
