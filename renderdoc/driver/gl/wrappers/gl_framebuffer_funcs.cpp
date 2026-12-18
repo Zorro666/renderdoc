@@ -2297,6 +2297,12 @@ bool WrappedOpenGL::Serialise_glBlitNamedFramebuffer(SerialiserType &ser,
         }
       }
 
+      GLint curfbo = 0;
+      GL.glGetIntegerv(eGL_READ_FRAMEBUFFER_BINDING, &curfbo);
+      if(curfbo)
+        AddEventResourceUsage(GetResourceManager()->GetResID(FramebufferRes(GetCtx(), curfbo)),
+                              ResourceUsage::ActiveState);
+
       AddAction(action);
     }
   }

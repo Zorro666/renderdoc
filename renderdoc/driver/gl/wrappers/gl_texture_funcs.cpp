@@ -1613,6 +1613,12 @@ bool WrappedOpenGL::Serialise_glCopyTextureSubImage1DEXT(SerialiserType &ser, GL
 
       AddEventResourceUsage(srcid, ResourceUsage::CopySrc);
       AddEventResourceUsage(dstid, ResourceUsage::CopyDst);
+
+      GLint curfbo = 0;
+      GL.glGetIntegerv(eGL_READ_FRAMEBUFFER_BINDING, &curfbo);
+      if(curfbo)
+        AddEventResourceUsage(GetResourceManager()->GetResID(FramebufferRes(GetCtx(), curfbo)),
+                              ResourceUsage::ActiveState);
     }
 
     if(target != eGL_NONE)
@@ -1739,6 +1745,12 @@ bool WrappedOpenGL::Serialise_glCopyTextureSubImage2DEXT(SerialiserType &ser, GL
 
       AddEventResourceUsage(srcid, ResourceUsage::CopySrc);
       AddEventResourceUsage(dstid, ResourceUsage::CopyDst);
+
+      GLint curfbo = 0;
+      GL.glGetIntegerv(eGL_READ_FRAMEBUFFER_BINDING, &curfbo);
+      if(curfbo)
+        AddEventResourceUsage(GetResourceManager()->GetResID(FramebufferRes(GetCtx(), curfbo)),
+                              ResourceUsage::ActiveState);
     }
 
     if(target != eGL_NONE)
@@ -1872,6 +1884,12 @@ bool WrappedOpenGL::Serialise_glCopyTextureSubImage3DEXT(SerialiserType &ser, GL
 
       AddEventResourceUsage(srcid, ResourceUsage::CopySrc);
       AddEventResourceUsage(dstid, ResourceUsage::CopyDst);
+
+      GLint curfbo = 0;
+      GL.glGetIntegerv(eGL_READ_FRAMEBUFFER_BINDING, &curfbo);
+      if(curfbo)
+        AddEventResourceUsage(GetResourceManager()->GetResID(FramebufferRes(GetCtx(), curfbo)),
+                              ResourceUsage::ActiveState);
     }
 
     if(target != eGL_NONE)
@@ -4526,6 +4544,12 @@ bool WrappedOpenGL::Serialise_glCopyTextureImage1DEXT(SerialiserType &ser, GLuin
 
       AddEventResourceUsage(srcid, ResourceUsage::CopySrc);
       AddEventResourceUsage(dstid, ResourceUsage::CopyDst);
+
+      GLint curfbo = 0;
+      GL.glGetIntegerv(eGL_READ_FRAMEBUFFER_BINDING, &curfbo);
+      if(curfbo)
+        AddEventResourceUsage(GetResourceManager()->GetResID(FramebufferRes(GetCtx(), curfbo)),
+                              ResourceUsage::ActiveState);
     }
 
     AddResourceInitChunk(texture);
@@ -4697,6 +4721,12 @@ bool WrappedOpenGL::Serialise_glCopyTextureImage2DEXT(SerialiserType &ser, GLuin
 
       AddEventResourceUsage(srcid, ResourceUsage::CopySrc);
       AddEventResourceUsage(dstid, ResourceUsage::CopyDst);
+
+      GLint curfbo = 0;
+      GL.glGetIntegerv(eGL_READ_FRAMEBUFFER_BINDING, &curfbo);
+      if(curfbo)
+        AddEventResourceUsage(GetResourceManager()->GetResID(FramebufferRes(GetCtx(), curfbo)),
+                              ResourceUsage::ActiveState);
     }
 
     AddResourceInitChunk(texture);

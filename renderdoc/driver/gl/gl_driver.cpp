@@ -5814,6 +5814,14 @@ void WrappedOpenGL::AddUsage(const ActionDescription &a)
   //////////////////////////////
   // FBO
 
+  GLint curfbo = 0;
+  GL.glGetIntegerv(eGL_DRAW_FRAMEBUFFER_BINDING, &curfbo);
+  if(curfbo)
+    AddResourceUsage(rm->GetResID(FramebufferRes(ctx, curfbo)), e, ResourceUsage::ActiveState);
+
+  // we deliberately do not add usage for the read framebuffer here. It is added in the select calls
+  // which actually use it
+
   GLint numCols = 8;
   GL.glGetIntegerv(eGL_MAX_COLOR_ATTACHMENTS, &numCols);
 
