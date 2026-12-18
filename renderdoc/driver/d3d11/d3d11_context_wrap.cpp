@@ -2818,7 +2818,12 @@ bool WrappedID3D11DeviceContext::Serialise_RSSetState(SerialiserType &ser,
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordRasterizationStats(pRasterizerState);
+
+      AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->RS.State),
+                           GetIDForDeviceChild(pRasterizerState));
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->RS.State, pRasterizerState);
     m_pRealContext->RSSetState(UNWRAP(WrappedID3D11RasterizerState2, pRasterizerState));
@@ -4051,7 +4056,12 @@ bool WrappedID3D11DeviceContext::Serialise_OMSetBlendState(SerialiserType &ser,
     const FLOAT *SafeBlendFactor = BlendFactor ? BlendFactor : DefaultBlendFactor;
 
     if(IsLoading(m_State))
+    {
       RecordBlendStats(pBlendState, SafeBlendFactor, SampleMask);
+
+      AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->OM.BlendState),
+                           GetIDForDeviceChild(pBlendState));
+    }
 
     {
       m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->OM.BlendState, pBlendState);
@@ -4114,7 +4124,12 @@ bool WrappedID3D11DeviceContext::Serialise_OMSetDepthStencilState(
   if(IsReplayingAndReading())
   {
     if(IsLoading(m_State))
+    {
       RecordDepthStencilStats(pDepthStencilState, StencilRef);
+
+      AddEventResourceBind(GetIDForDeviceChild(m_CurrentPipelineState->OM.DepthStencilState),
+                           GetIDForDeviceChild(pDepthStencilState));
+    }
 
     m_CurrentPipelineState->ChangeRefRead(m_CurrentPipelineState->OM.DepthStencilState,
                                           pDepthStencilState);

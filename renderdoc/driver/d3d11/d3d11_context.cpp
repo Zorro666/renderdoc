@@ -1223,7 +1223,19 @@ void WrappedID3D11DeviceContext::AddUsage(const ActionDescription &a)
       AddResourceUsage(GetIDForDeviceChild(pipe->SO.Buffers[i]), e, ResourceUsage::StreamOut);
 
   //////////////////////////////
+  // RS
+
+  if(!isDispatch)
+    AddResourceUsage(GetIDForDeviceChild(pipe->RS.State), e, ResourceUsage::ActiveState);
+
+  //////////////////////////////
   // OM
+
+  if(!isDispatch)
+    AddResourceUsage(GetIDForDeviceChild(pipe->OM.BlendState), e, ResourceUsage::ActiveState);
+
+  if(!isDispatch)
+    AddResourceUsage(GetIDForDeviceChild(pipe->OM.DepthStencilState), e, ResourceUsage::ActiveState);
 
   // We iterate over shader slots here, but the matching index in the UAV array
   //    provided by the user has the first UAV mapping to UAVStartSlot at zero.
